@@ -1,0 +1,329 @@
+import type { PageResult } from '#/api/core/types';
+
+import { requestClient } from '#/api/request';
+
+export interface LoginLog {
+  /**
+   * 登录会员ID（t_member.id）
+   */
+  memberId: number;
+
+  /**
+   * 登录IP
+   */
+  ip: string;
+
+  /**
+   * User-Agent
+   */
+  userAgent: string;
+
+  /**
+   * 创建时间
+   */
+  createAt: string;
+}
+
+export namespace MemberApi {
+  /** VIP 等级详情（分页/详情按 vipLevel 回填） */
+  export interface VipLevelDetailVo {
+    id: number;
+    levelLabel?: null | string;
+    remark?: null | string;
+  }
+
+  /** 会员分页 VO */
+  export interface MemberPageVo {
+    id: number;
+    username: string;
+    mobile?: null | string;
+    /** 会员状态：pending 不可登录，normal 可登录 */
+    status?: null | string;
+    /** 是否禁止会员主动提现 */
+    withdrawForbidden?: null | boolean;
+    /** 账号类型（test 测试 / formal 正式） */
+    accountKind?: null | string;
+    /** 本人推广码 */
+    agentCode?: string;
+    /** 邀请人推广码 */
+    agent?: null | string;
+    vipLevel?: null | number;
+    /** 与 vipLevel 对应的等级详情（无匹配时为 null） */
+    vipLevelDetail?: null | VipLevelDetailVo;
+    availableBalance?: null | number;
+    frozenAmount?: null | number;
+    taskCommission?: null | number;
+    downlineCommission?: null | number;
+    depositAmount?: null | number;
+    numberDeposits?: null | number;
+    withdrawalAmount?: null | number;
+    numberWithdrawals?: null | number;
+    /** 最近签到时间 */
+    checkInAt?: null | string;
+    createAt: string;
+    updateAt: string;
+    loginLog?: LoginLog;
+    /** 归属代理（系统用户 ID，t_user.id） */
+    agentUserId?: null | number;
+    /** 归属代理登录名 */
+    agentUsername?: null | string;
+  }
+
+  /** 会员详情 VO */
+  export interface MemberDetailVo {
+    id: number;
+    username: string;
+    mobile?: null | string;
+    /** 会员状态：pending 不可登录，normal 可登录 */
+    status?: null | string;
+    /** 是否禁止会员主动提现 */
+    withdrawForbidden?: null | boolean;
+    /** 账号类型（test 测试 / formal 正式） */
+    accountKind?: null | string;
+    /** 充值网络 */
+    rechargeNetwork?: null | string;
+    /** 充值地址 */
+    rechargeAddress?: null | string;
+    /** 提现网络 */
+    withdrawNetwork?: null | string;
+    /** 提现地址 */
+    withdrawAddress?: null | string;
+    /** 提现币种 */
+    withdrawCurrency?: null | string;
+    vipLevel?: null | number;
+    /** 与 vipLevel 对应的等级详情（接口未返回时为 null/undefined） */
+    vipLevelDetail?: null | VipLevelDetailVo;
+    availableBalance?: null | number;
+    frozenAmount?: null | number;
+    taskCommission?: null | number;
+    downlineCommission?: null | number;
+    depositAmount?: null | number;
+    numberDeposits?: null | number;
+    withdrawalAmount?: null | number;
+    numberWithdrawals?: null | number;
+    lastLoginAt?: null | string;
+    /** 最近签到时间 */
+    checkInAt?: null | string;
+    ip?: null | string;
+    createAt?: string;
+    updateAt?: string;
+    /** 归属代理（系统用户 ID） */
+    agentUserId?: null | number;
+    /** 归属代理登录名 */
+    agentUsername?: null | string;
+  }
+
+  /** 分页查询参数 */
+  export interface PageMemberParams {
+    current: number;
+    size: number;
+    username?: string;
+    mobile?: string;
+    vipLevel?: number;
+    /** 上级推广码（inviter agent code） */
+    agent?: string;
+    /** 本人推广码（agentCode） */
+    agentCode?: string;
+  }
+
+  /** 创建会员参数 */
+  export interface CreateMemberParams {
+    username: string;
+    password: string;
+    /** 交易密码（可选；不传则不设置） */
+    tradePassword?: string;
+    mobile?: string;
+    inviterAgentCode?: string;
+    vipLevel?: number;
+    /** 归属代理（系统用户 ID，可选，对应后端 agentUserId / agent_user_id） */
+    agentUserId?: number;
+    /** 账号类型（test 测试 / formal 正式）；不传则后端默认为正式 */
+    accountKind?: string;
+  }
+
+  /** 更新会员参数 */
+  export interface UpdateMemberParams {
+    /** 会员 ID（用于通过 @Valid 校验） */
+    id: number;
+    mobile?: string;
+    password?: string;
+    /** 交易密码（可选；不传/空则不重置） */
+    tradePassword?: string;
+    clearInviter?: boolean;
+    vipLevel?: number;
+    /** 归属代理（系统用户 ID，可选；不传则后端不修改该字段） */
+    agentUserId?: number;
+    /** 账号类型（test 测试 / formal 正式）；传入则更新 */
+    accountKind?: string;
+  }
+
+  /** 后台加扣款：正数充值，负数扣款 */
+  export interface BalanceAdjustParams {
+    amount: number;
+  }
+
+  /** 后台赠送余额：仅正数 */
+  export interface GiftBalanceParams {
+    amount: number;
+  }
+
+  /** 后台设置会员充值地址 */
+  export interface SetRechargeAddressParams {
+    rechargeNetwork: string;
+    rechargeAddress: string;
+  }
+
+  /** 后台设置会员提现地址 */
+  export interface SetWithdrawAddressParams {
+    withdrawNetwork: string;
+    withdrawCurrency: string;
+    withdrawAddress: string;
+  }
+
+  /** VIP等级下拉选项 VO（label/value） */
+  export interface VipLevelOptionVo {
+    label: string;
+    value: number;
+  }
+}
+
+/**
+ * 会员分页列表
+ */
+export async function getMemberListApi(
+  params: MemberApi.PageMemberParams,
+): Promise<PageResult<MemberApi.MemberPageVo>> {
+  return requestClient.get<PageResult<MemberApi.MemberPageVo>>('/members', {
+    params,
+  });
+}
+
+/**
+ * 会员详情
+ */
+export async function getMemberApi(
+  id: number | string,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.get<MemberApi.MemberDetailVo>(`/members/${id}`);
+}
+
+/**
+ * 创建会员
+ */
+export async function createMemberApi(
+  data: MemberApi.CreateMemberParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>('/members', data);
+}
+
+/**
+ * 更新会员
+ */
+export async function updateMemberApi(
+  data: MemberApi.UpdateMemberParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.put<MemberApi.MemberDetailVo>(
+    `/members/${data.id}`,
+    data,
+  );
+}
+
+/**
+ * 后台会员余额加扣款
+ */
+export async function adjustMemberBalanceApi(
+  memberId: number | string,
+  data: MemberApi.BalanceAdjustParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/balance-adjust`,
+    data,
+  );
+}
+
+/**
+ * 后台赠送会员余额（充值记录类型：后台赠送）
+ */
+export async function giftMemberBalanceApi(
+  memberId: number | string,
+  data: MemberApi.GiftBalanceParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/gift-balance`,
+    data,
+  );
+}
+
+/**
+ * 后台代会员签到（更新最近签到时间为当前时间）
+ */
+export async function checkInMemberApi(
+  memberId: number | string,
+  date?: string,
+): Promise<MemberApi.MemberDetailVo> {
+  if (date) {
+    return requestClient.post<MemberApi.MemberDetailVo>(
+      `/members/${memberId}/check-in`,
+      undefined,
+      { params: { date } },
+    );
+  }
+  return requestClient.post<MemberApi.MemberDetailVo>(`/members/${memberId}/check-in`);
+}
+
+/**
+ * 切换允许登录（pending ↔ normal）
+ */
+export async function toggleMemberLoginAllowedApi(
+  memberId: number | string,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/login-allowed/toggle`,
+  );
+}
+
+/**
+ * 切换禁止提现
+ */
+export async function toggleMemberWithdrawForbiddenApi(
+  memberId: number | string,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/withdraw-forbidden/toggle`,
+  );
+}
+
+/**
+ * 后台设置会员充值网络、地址与说明
+ */
+export async function setMemberRechargeAddressApi(
+  memberId: number | string,
+  data: MemberApi.SetRechargeAddressParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/recharge-address`,
+    data,
+  );
+}
+
+/**
+ * 后台设置会员提现网络、币种与地址
+ */
+export async function setMemberWithdrawAddressApi(
+  memberId: number | string,
+  data: MemberApi.SetWithdrawAddressParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/withdraw-address`,
+    data,
+  );
+}
+
+/**
+ * VIP等级下拉选项（用于表单 Select）
+ */
+export async function getVipLevelOptionsApi(): Promise<
+  MemberApi.VipLevelOptionVo[]
+> {
+  return requestClient.get<MemberApi.VipLevelOptionVo[]>('/vip-levels/options');
+}

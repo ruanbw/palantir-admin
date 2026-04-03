@@ -1,0 +1,102 @@
+import type { OnActionClickFn, VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MemberApi } from '#/api/core/member';
+
+export function useColumns(
+  onActionClick: OnActionClickFn<MemberApi.MemberPageVo>,
+): VxeTableGridOptions<MemberApi.MemberPageVo>['columns'] {
+  return [
+    {
+      align: 'left',
+      field: 'baseInfo',
+      minWidth: 240,
+      showOverflow: false,
+      slots: { default: 'base_info' },
+      title: '用户基础信息',
+    },
+    {
+      align: 'left',
+      field: 'amountInfo',
+      minWidth: 150,
+      showOverflow: false,
+      slots: { default: 'amount_info' },
+      title: '钱包余额',
+    },
+    {
+      align: 'left',
+      field: 'rechargeWithdrawalInfo',
+      minWidth: 150,
+      showOverflow: false,
+      slots: { default: 'recharge_withdrawal_info' },
+      title: '充值提现',
+    },
+    {
+      align: 'left',
+      field: 'timeIpInfo',
+      minWidth: 320,
+      showOverflow: false,
+      slots: { default: 'time_ip_info' },
+      title: '创建/登录时间IP',
+    },
+    {
+      align: 'left',
+      field: 'checkInAt',
+      formatter: ({ cellValue }) => cellValue ?? '-',
+      minWidth: 172,
+      showOverflow: true,
+      title: '签到时间',
+    },
+    {
+      cellRender: {
+        attrs: {
+          nameField: 'username',
+          onClick: onActionClick,
+        },
+        name: 'CellOperation',
+        options: [
+          'edit',
+          {
+            code: 'setRechargeAddress',
+            text: '充值地址',
+          },
+          {
+            code: 'setWithdrawAddress',
+            text: '提现地址',
+          },
+          {
+            code: 'toggleLoginAllowed',
+            text: (row: MemberApi.MemberPageVo) =>
+              row.status === 'normal' ? '禁止登录' : '允许登录',
+          },
+          {
+            code: 'toggleWithdrawForbidden',
+            text: (row: MemberApi.MemberPageVo) =>
+              row.withdrawForbidden ? '允许提现' : '禁止提现',
+          },
+          {
+            code: 'giftBalance',
+            text: '赠送余额',
+          },
+          {
+            code: 'balanceAdjust',
+            text: '加扣款',
+          },
+          {
+            code: 'checkIn',
+            text: '签到',
+          },
+          {
+            code: 'detail',
+            text: '详情',
+          },
+        ],
+      },
+      field: 'operation',
+      fixed: 'right',
+      headerAlign: 'center',
+      showOverflow: false,
+      title: '操作',
+      minWidth: 220,
+      width: 340,
+    },
+  ];
+}
