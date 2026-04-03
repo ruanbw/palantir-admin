@@ -53,6 +53,8 @@ export namespace PublicConfigApi {
     minWork?: number;
     minDeposit?: number;
     parentRebatePercent?: number;
+    /** 注册赠送（数值，与 registerGuide 富文本引导可并存） */
+    registerGift?: number;
     registerGuide?: string | null;
     productLowWeightPercent?: number;
     productHighPercent?: number;

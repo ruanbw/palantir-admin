@@ -31,6 +31,22 @@ export function useColumns(
     },
     {
       align: 'left',
+      field: 'taskInfo',
+      minWidth: 160,
+      showOverflow: false,
+      slots: { default: 'task_info' },
+      title: '任务情况',
+    },
+    {
+      align: 'left',
+      field: 'chainInfo',
+      minWidth: 220,
+      showOverflow: false,
+      slots: { default: 'chain_info' },
+      title: '连单信息',
+    },
+    {
+      align: 'left',
       field: 'timeIpInfo',
       minWidth: 320,
       showOverflow: false,
@@ -54,6 +70,10 @@ export function useColumns(
         name: 'CellOperation',
         options: [
           'edit',
+          {
+            code: 'setChain',
+            text: '连单设置',
+          },
           {
             code: 'setRechargeAddress',
             text: '充值地址',
@@ -85,6 +105,14 @@ export function useColumns(
             text: '签到',
           },
           {
+            code: 'resetTask',
+            text: '重置任务',
+          },
+          {
+            code: 'forbidTask',
+            text: '禁止任务',
+          },
+          {
             code: 'detail',
             text: '详情',
           },
@@ -95,8 +123,8 @@ export function useColumns(
       headerAlign: 'center',
       showOverflow: false,
       title: '操作',
-      minWidth: 220,
-      width: 340,
+      minWidth: 260,
+      width: 420,
     },
   ];
 }

@@ -30,6 +30,8 @@ export namespace MemberApi {
     id: number;
     levelLabel?: null | string;
     remark?: null | string;
+    /** 公共配置档位键（lv1/lv2/lv3/lv4/s1/s2/s3/s4） */
+    tier?: null | string;
   }
 
   /** 会员分页 VO */
@@ -67,6 +69,26 @@ export namespace MemberApi {
     agentUserId?: null | number;
     /** 归属代理登录名 */
     agentUsername?: null | string;
+    // ---- 任务情况 ----
+    /** 信誉值（0-100） */
+    reputation?: null | number;
+    /** 当前周期已完成任务数 */
+    completedTasks?: null | number;
+    /** 当前等级对应任务总数（由后端按 PublicConfig 计算） */
+    totalTasks?: null | number;
+    /** 任务进度百分比字符串，如 "0.00" */
+    taskProgressPercent?: null | string;
+    // ---- 连单信息 ----
+    chain1?: null | string;
+    chain1Amount?: null | number;
+    chain2?: null | string;
+    chain2Amount?: null | number;
+    chain3?: null | string;
+    chain3Amount?: null | number;
+    /** 组合次数 */
+    comboCount?: null | number;
+    /** 连单版本：new 新版 / old 旧版 / null 未设置 */
+    chainVersion?: null | string;
   }
 
   /** 会员详情 VO */
@@ -111,6 +133,20 @@ export namespace MemberApi {
     agentUserId?: null | number;
     /** 归属代理登录名 */
     agentUsername?: null | string;
+    // ---- 任务情况 ----
+    reputation?: null | number;
+    completedTasks?: null | number;
+    totalTasks?: null | number;
+    taskProgressPercent?: null | string;
+    // ---- 连单信息 ----
+    chain1?: null | string;
+    chain1Amount?: null | number;
+    chain2?: null | string;
+    chain2Amount?: null | number;
+    chain3?: null | string;
+    chain3Amount?: null | number;
+    comboCount?: null | number;
+    chainVersion?: null | string;
   }
 
   /** 分页查询参数 */
@@ -184,6 +220,23 @@ export namespace MemberApi {
   export interface VipLevelOptionVo {
     label: string;
     value: number;
+  }
+
+  /** 后台设置连单参数 */
+  export interface SetChainParams {
+    chain1?: null | string;
+    chain1Amount?: null | number;
+    chain2?: null | string;
+    chain2Amount?: null | number;
+    chain3?: null | string;
+    chain3Amount?: null | number;
+    /** 连单版本：new 新版 / old 旧版 */
+    chainVersion?: null | string;
+  }
+
+  /** 修改组合次数参数 */
+  export interface UpdateComboCountParams {
+    comboCount: number;
   }
 }
 
@@ -326,4 +379,41 @@ export async function getVipLevelOptionsApi(): Promise<
   MemberApi.VipLevelOptionVo[]
 > {
   return requestClient.get<MemberApi.VipLevelOptionVo[]>('/vip-levels/options');
+}
+
+/**
+ * 后台设置/更新会员连单
+ */
+export async function setMemberChainApi(
+  memberId: number | string,
+  data: MemberApi.SetChainParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/chain`,
+    data,
+  );
+}
+
+/**
+ * 后台修改会员组合次数
+ */
+export async function updateMemberComboCountApi(
+  memberId: number | string,
+  data: MemberApi.UpdateComboCountParams,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.put<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/combo-count`,
+    data,
+  );
+}
+
+/**
+ * 后台取消会员连单（清空全部槽位、金额、版本及组合次数）
+ */
+export async function cancelMemberChainApi(
+  memberId: number | string,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.delete<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/chain`,
+  );
 }

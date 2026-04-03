@@ -85,6 +85,13 @@ function toLong(value: unknown): number {
   return Number.isFinite(n) ? Math.trunc(n) : 0;
 }
 
+/** 比例等可含小数的数值（不使用 trunc，避免佣金比例被截断为整数） */
+function toFiniteNumber(value: unknown): number {
+  if (value === null || value === undefined || value === '') return 0;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
 function toBool(value: unknown): boolean {
   if (value === true) return true;
   if (value === false) return false;
@@ -153,6 +160,7 @@ const form = reactive<Record<string, any>>({
   minWork: 0,
   minDeposit: 0,
   parentRebatePercent: 0,
+  registerGift: 0,
   registerGuide: '',
   productLowWeightPercent: 0,
   productHighPercent: 0,
@@ -177,7 +185,7 @@ function applyServerToForm(data: Record<string, unknown>) {
 
   for (const n of lvLevels) {
     form[`lv${n}Task`] = toLong(data[`lv${n}Task`]);
-    form[`lv${n}CommissionPercent`] = toLong(data[`lv${n}CommissionPercent`]);
+    form[`lv${n}CommissionPercent`] = toFiniteNumber(data[`lv${n}CommissionPercent`]);
     form[`lv${n}PurchaseRequired`] = toLong(data[`lv${n}PurchaseRequired`]);
     form[`lv${n}TaskMax`] = toLong(data[`lv${n}TaskMax`]);
     form[`lv${n}SpecialTask`] = toLong(data[`lv${n}SpecialTask`]);
@@ -185,7 +193,7 @@ function applyServerToForm(data: Record<string, unknown>) {
 
   for (const n of sLevels) {
     form[`s${n}Task`] = toLong(data[`s${n}Task`]);
-    form[`s${n}CommissionPercent`] = toLong(data[`s${n}CommissionPercent`]);
+    form[`s${n}CommissionPercent`] = toFiniteNumber(data[`s${n}CommissionPercent`]);
     form[`s${n}PurchaseRequired`] = toLong(data[`s${n}PurchaseRequired`]);
     form[`s${n}TaskMax`] = toLong(data[`s${n}TaskMax`]);
     form[`s${n}SpecialTask`] = toLong(data[`s${n}SpecialTask`]);
@@ -193,10 +201,11 @@ function applyServerToForm(data: Record<string, unknown>) {
 
   form.minWork = toLong(data.minWork);
   form.minDeposit = toLong(data.minDeposit);
-  form.parentRebatePercent = toLong(data.parentRebatePercent);
+  form.parentRebatePercent = toFiniteNumber(data.parentRebatePercent);
+  form.registerGift = toLong(data.registerGift);
   form.registerGuide = toHtml(data.registerGuide);
-  form.productLowWeightPercent = toLong(data.productLowWeightPercent);
-  form.productHighPercent = toLong(data.productHighPercent);
+  form.productLowWeightPercent = toFiniteNumber(data.productLowWeightPercent);
+  form.productHighPercent = toFiniteNumber(data.productHighPercent);
 
   form.popup1Enabled = toBool(data.popup1Enabled);
   form.popup1Content = toHtml(data.popup1Content);
@@ -240,7 +249,7 @@ async function save() {
 
     for (const n of lvLevels) {
       payload[`lv${n}Task`] = toLong(form[`lv${n}Task`]);
-      payload[`lv${n}CommissionPercent`] = toLong(form[`lv${n}CommissionPercent`]);
+      payload[`lv${n}CommissionPercent`] = toFiniteNumber(form[`lv${n}CommissionPercent`]);
       payload[`lv${n}PurchaseRequired`] = toLong(form[`lv${n}PurchaseRequired`]);
       payload[`lv${n}TaskMax`] = toLong(form[`lv${n}TaskMax`]);
       payload[`lv${n}SpecialTask`] = toLong(form[`lv${n}SpecialTask`]);
@@ -248,7 +257,7 @@ async function save() {
 
     for (const n of sLevels) {
       payload[`s${n}Task`] = toLong(form[`s${n}Task`]);
-      payload[`s${n}CommissionPercent`] = toLong(form[`s${n}CommissionPercent`]);
+      payload[`s${n}CommissionPercent`] = toFiniteNumber(form[`s${n}CommissionPercent`]);
       payload[`s${n}PurchaseRequired`] = toLong(form[`s${n}PurchaseRequired`]);
       payload[`s${n}TaskMax`] = toLong(form[`s${n}TaskMax`]);
       payload[`s${n}SpecialTask`] = toLong(form[`s${n}SpecialTask`]);
@@ -256,10 +265,11 @@ async function save() {
 
     payload.minWork = toLong(form.minWork);
     payload.minDeposit = toLong(form.minDeposit);
-    payload.parentRebatePercent = toLong(form.parentRebatePercent);
+    payload.parentRebatePercent = toFiniteNumber(form.parentRebatePercent);
+    payload.registerGift = toLong(form.registerGift);
     payload.registerGuide = htmlOrNull(form.registerGuide);
-    payload.productLowWeightPercent = toLong(form.productLowWeightPercent);
-    payload.productHighPercent = toLong(form.productHighPercent);
+    payload.productLowWeightPercent = toFiniteNumber(form.productLowWeightPercent);
+    payload.productHighPercent = toFiniteNumber(form.productHighPercent);
 
     payload.popup1Enabled = !!form.popup1Enabled;
     payload.popup1Content = htmlOrNull(form.popup1Content);
@@ -301,156 +311,131 @@ onMounted(() => {
           :label-col="{ style: { width: '110px' } }"
           :wrapper-col="{ style: { flex: 1 } }"
         >
-          <Divider orientation="left">等级配置</Divider>
+          <div class="pc-flat-grid">
+            <template v-for="n in lvLevels" :key="`lv-task-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `lv${n}任务总数` }}</span>
+                <InputNumber v-model:value="form[`lv${n}Task`]" :min="0" class="pc-flat-input" />
+              </div>
+            </template>
 
-          <div class="pc-grid-block">
-            <div class="pc-grid-title">LV</div>
-            <Row :gutter="16">
-              <template v-for="n in lvLevels" :key="`lv-task-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`lv${n}任务总数`">
-                    <InputNumber v-model:value="form[`lv${n}Task`]" :min="0" class="w-full" />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in lvLevels" :key="`lv-comm-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`lv${n}佣金比例`">
-                    <InputNumber
-                      v-model:value="form[`lv${n}CommissionPercent`]"
-                      :min="0"
-                      :max="100"
-                      class="w-full"
-                    />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in lvLevels" :key="`lv-buy-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`lv${n}购买制`">
-                    <InputNumber
-                      v-model:value="form[`lv${n}PurchaseRequired`]"
-                      :min="0"
-                      :max="1"
-                      class="w-full"
-                    />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in lvLevels" :key="`lv-max-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`lv${n}最高`">
-                    <InputNumber v-model:value="form[`lv${n}TaskMax`]" :min="0" class="w-full" />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in lvLevels" :key="`lv-special-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`lv${n}特殊任务`">
-                    <InputNumber
-                      v-model:value="form[`lv${n}SpecialTask`]"
-                      :min="0"
-                      class="w-full"
-                    />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-          </div>
+            <template v-for="n in sLevels" :key="`s-task-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `s${n}任务总数` }}</span>
+                <InputNumber v-model:value="form[`s${n}Task`]" :min="0" class="pc-flat-input" />
+              </div>
+            </template>
 
-          <div class="pc-grid-block">
-            <div class="pc-grid-title">S</div>
-            <Row :gutter="16">
-              <template v-for="n in sLevels" :key="`s-task-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`s${n}任务总数`">
-                    <InputNumber v-model:value="form[`s${n}Task`]" :min="0" class="w-full" />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in sLevels" :key="`s-comm-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`s${n}佣金比例`">
-                    <InputNumber
-                      v-model:value="form[`s${n}CommissionPercent`]"
-                      :min="0"
-                      :max="100"
-                      class="w-full"
-                    />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in sLevels" :key="`s-buy-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`s${n}购买制`">
-                    <InputNumber
-                      v-model:value="form[`s${n}PurchaseRequired`]"
-                      :min="0"
-                      :max="1"
-                      class="w-full"
-                    />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in sLevels" :key="`s-max-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`s${n}最高`">
-                    <InputNumber v-model:value="form[`s${n}TaskMax`]" :min="0" class="w-full" />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
-            <Row :gutter="16">
-              <template v-for="n in sLevels" :key="`s-special-${n}`">
-                <Col :xs="24" :md="12" :lg="6">
-                  <Form.Item :label="`s${n}特殊任务`">
-                    <InputNumber
-                      v-model:value="form[`s${n}SpecialTask`]"
-                      :min="0"
-                      class="w-full"
-                    />
-                  </Form.Item>
-                </Col>
-              </template>
-            </Row>
+            <template v-for="n in lvLevels" :key="`lv-comm-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `lv${n}佣金比例` }}</span>
+                <InputNumber
+                  v-model:value="form[`lv${n}CommissionPercent`]"
+                  :min="0"
+                  :max="100"
+                  :step="0.01"
+                  class="pc-flat-input"
+                />
+              </div>
+            </template>
+
+            <template v-for="n in sLevels" :key="`s-comm-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `s${n}佣金比例` }}</span>
+                <InputNumber
+                  v-model:value="form[`s${n}CommissionPercent`]"
+                  :min="0"
+                  :max="100"
+                  :step="0.01"
+                  class="pc-flat-input"
+                />
+              </div>
+            </template>
+
+            <template v-for="n in lvLevels" :key="`lv-buy-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `lv${n}购买制` }}</span>
+                <InputNumber
+                  v-model:value="form[`lv${n}PurchaseRequired`]"
+                  :min="0"
+                  class="pc-flat-input"
+                />
+              </div>
+            </template>
+
+            <template v-for="n in sLevels" :key="`s-buy-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `s${n}购买制` }}</span>
+                <InputNumber
+                  v-model:value="form[`s${n}PurchaseRequired`]"
+                  :min="0"
+                  class="pc-flat-input"
+                />
+              </div>
+            </template>
+
+            <template v-for="n in lvLevels" :key="`lv-max-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `lv${n}最高取款` }}</span>
+                <InputNumber v-model:value="form[`lv${n}TaskMax`]" :min="0" class="pc-flat-input" />
+              </div>
+            </template>
+
+            <template v-for="n in sLevels" :key="`s-max-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `s${n}最高取款` }}</span>
+                <InputNumber v-model:value="form[`s${n}TaskMax`]" :min="0" class="pc-flat-input" />
+              </div>
+            </template>
+
+            <template v-for="n in lvLevels" :key="`lv-special-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `lv${n}特殊任务` }}</span>
+                <InputNumber
+                  v-model:value="form[`lv${n}SpecialTask`]"
+                  :min="0"
+                  class="pc-flat-input"
+                />
+              </div>
+            </template>
+
+            <template v-for="n in sLevels" :key="`s-special-${n}`">
+              <div class="pc-flat-cell">
+                <span class="pc-flat-label">{{ `s${n}特殊任务` }}</span>
+                <InputNumber
+                  v-model:value="form[`s${n}SpecialTask`]"
+                  :min="0"
+                  class="pc-flat-input"
+                />
+              </div>
+            </template>
+
+            <div class="pc-flat-cell">
+              <span class="pc-flat-label">最低工作</span>
+              <InputNumber v-model:value="form.minWork" :min="0" class="pc-flat-input" />
+            </div>
+            <div class="pc-flat-cell">
+              <span class="pc-flat-label">最低取款</span>
+              <InputNumber v-model:value="form.minDeposit" :min="0" class="pc-flat-input" />
+            </div>
+            <div class="pc-flat-cell">
+              <span class="pc-flat-label">上级返佣</span>
+              <InputNumber
+                v-model:value="form.parentRebatePercent"
+                :min="0"
+                :max="100"
+                :step="0.01"
+                class="pc-flat-input"
+              />
+            </div>
+            <div class="pc-flat-cell">
+              <span class="pc-flat-label">注册赠送</span>
+              <InputNumber v-model:value="form.registerGift" :min="0" class="pc-flat-input" />
+            </div>
           </div>
 
           <Divider orientation="left">通用配置</Divider>
           <Row :gutter="16">
-            <Col :xs="24" :md="12" :lg="6">
-              <Form.Item label="最低工作">
-                <InputNumber v-model:value="form.minWork" :min="0" class="w-full" />
-              </Form.Item>
-            </Col>
-            <Col :xs="24" :md="12" :lg="6">
-              <Form.Item label="最低存款">
-                <InputNumber v-model:value="form.minDeposit" :min="0" class="w-full" />
-              </Form.Item>
-            </Col>
-            <Col :xs="24" :md="12" :lg="6">
-              <Form.Item label="上级反佣">
-                <InputNumber
-                  v-model:value="form.parentRebatePercent"
-                  :min="0"
-                  :max="100"
-                  class="w-full"
-                />
-              </Form.Item>
-            </Col>
             <Col :xs="24" :md="12" :lg="6">
               <Form.Item label="充值提示">
                 <Button
@@ -474,6 +459,7 @@ onMounted(() => {
                   v-model:value="form.productLowWeightPercent"
                   :min="0"
                   :max="100"
+                  :step="0.01"
                   class="w-full"
                 />
               </Form.Item>
@@ -484,6 +470,7 @@ onMounted(() => {
                   v-model:value="form.productHighPercent"
                   :min="0"
                   :max="100"
+                  :step="0.01"
                   class="w-full"
                 />
               </Form.Item>
@@ -611,16 +598,52 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.pc-grid-block {
-  margin-bottom: 12px;
-  padding: 10px 0 2px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+.pc-flat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin-bottom: 8px;
 }
 
-.pc-grid-title {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.75);
+@media (max-width: 992px) {
+  .pc-flat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .pc-flat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pc-flat-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pc-flat-label {
+  flex: 0 0 auto;
+  max-width: 46%;
+  font-size: 14px;
+  line-height: 1.35;
+  color: rgba(0, 0, 0, 0.78);
+}
+
+.pc-flat-input {
+  flex: 1;
+  min-width: 0;
+  width: 100% !important;
+}
+
+.pc-flat-input :deep(.ant-input-number) {
+  width: 100%;
+}
+
+.pc-flat-input :deep(.ant-input-number-input) {
+  border-radius: 4px;
 }
 
 .pc-switch-block {

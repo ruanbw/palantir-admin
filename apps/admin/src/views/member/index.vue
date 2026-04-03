@@ -29,6 +29,7 @@ import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   adjustMemberBalanceApi,
+  cancelMemberChainApi,
   checkInMemberApi,
   createMemberApi,
   endWithdrawGrabShiftApi,
@@ -37,12 +38,14 @@ import {
   getUserOptionsApi,
   getVipLevelOptionsApi,
   giftMemberBalanceApi,
+  setMemberChainApi,
   setMemberRechargeAddressApi,
   setMemberWithdrawAddressApi,
   startWithdrawGrabShiftApi,
   toggleMemberLoginAllowedApi,
   toggleMemberWithdrawForbiddenApi,
   updateMemberApi,
+  updateMemberComboCountApi,
 } from '#/api';
 import { useNetworkAddressCatalog } from '#/composables/useNetworkAddressCatalog';
 import { WITHDRAW_CURRENCY_OPTIONS } from '#/constants/withdraw-currency';
@@ -83,6 +86,27 @@ function mergeAgentUserSelectOptions(
 }
 
 const detailData = ref<MemberApi.MemberDetailVo | null>(null);
+
+// ---- 连单设置 ----
+const chainMemberId = ref<null | number>(null);
+const chainUsername = ref('');
+const chainAvailableBalance = ref<null | number>(null);
+const chainTaskProgress = ref('');
+// 单号存 number（InputNumber），提交时转 string
+const chainForm = ref({
+  chain1: null as null | number,
+  chain1Amount: null as null | number,
+  chain2: null as null | number,
+  chain2Amount: null as null | number,
+  chain3: null as null | number,
+  chain3Amount: null as null | number,
+  chainVersion: 'new' as null | string,
+});
+
+// ---- 修改组合次数 ----
+const comboMemberId = ref<null | number>(null);
+const comboUsername = ref('');
+const comboCount = ref<number>(0);
 
 const adjustMemberId = ref<null | number>(null);
 const adjustUsername = ref('');
@@ -360,6 +384,86 @@ const [WithdrawAddressModal, withdrawAddressModalApi] = useVbenModal({
   },
 });
 
+const [ChainModal, chainModalApi] = useVbenModal({
+  title: '会员资料',
+  showConfirmButton: true,
+  showCancelButton: true,
+  confirmText: '确定',
+  cancelText: '取消',
+  async onConfirm() {
+    const id = chainMemberId.value;
+    if (id === null) {
+      message.warning('参数无效');
+      return;
+    }
+    chainModalApi.lock();
+    try {
+      await setMemberChainApi(id, {
+        chain1: chainForm.value.chain1 != null ? String(chainForm.value.chain1) : null,
+        chain1Amount: chainForm.value.chain1Amount ?? null,
+        chain2: chainForm.value.chain2 != null ? String(chainForm.value.chain2) : null,
+        chain2Amount: chainForm.value.chain2Amount ?? null,
+        chain3: chainForm.value.chain3 != null ? String(chainForm.value.chain3) : null,
+        chain3Amount: chainForm.value.chain3Amount ?? null,
+        chainVersion: chainForm.value.chainVersion || 'new',
+      });
+      message.success('设置成功');
+      chainModalApi.close();
+      await GridApi.reload();
+    } finally {
+      chainModalApi.unlock();
+    }
+  },
+  onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      chainMemberId.value = null;
+      chainUsername.value = '';
+      chainAvailableBalance.value = null;
+      chainTaskProgress.value = '';
+      chainForm.value = {
+        chain1: null,
+        chain1Amount: null,
+        chain2: null,
+        chain2Amount: null,
+        chain3: null,
+        chain3Amount: null,
+        chainVersion: 'new' as null | string,
+      };
+    }
+  },
+});
+
+const [ComboCountModal, comboCountModalApi] = useVbenModal({
+  title: '修改组合次数',
+  showConfirmButton: true,
+  showCancelButton: true,
+  confirmText: '确定',
+  cancelText: '取消',
+  async onConfirm() {
+    const id = comboMemberId.value;
+    if (id === null || comboCount.value < 0) {
+      message.warning('参数无效');
+      return;
+    }
+    comboCountModalApi.lock();
+    try {
+      await updateMemberComboCountApi(id, { comboCount: comboCount.value });
+      message.success('更新成功');
+      comboCountModalApi.close();
+      await GridApi.reload();
+    } finally {
+      comboCountModalApi.unlock();
+    }
+  },
+  onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      comboMemberId.value = null;
+      comboUsername.value = '';
+      comboCount.value = 0;
+    }
+  },
+});
+
 const [DetailModal, detailModalApi] = useVbenModal({
   showConfirmButton: false,
   showCancelButton: true,
@@ -414,6 +518,29 @@ async function openWithdrawAddressEditor(row: MemberApi.MemberPageVo) {
   withdrawAddressModalApi.open();
 }
 
+function openComboCountModal(row: MemberApi.MemberPageVo) {
+  if (!row.id) return;
+  comboMemberId.value = row.id;
+  comboUsername.value = row.username ?? `#${row.id}`;
+  comboCount.value = row.comboCount ?? 0;
+  comboCountModalApi.open();
+}
+
+async function onCancelChain(row: MemberApi.MemberPageVo) {
+  if (!row.id) return;
+  Modal.confirm({
+    title: '取消连单',
+    content: `确定取消会员「${row.username ?? `#${row.id}`}」的连单吗？将清空全部槽位与组合次数。`,
+    okText: '确定',
+    cancelText: '取消',
+    async onOk() {
+      await cancelMemberChainApi(row.id!);
+      message.success('已取消连单');
+      await GridApi.reload();
+    },
+  });
+}
+
 function onActionClick({
   code,
   row,
@@ -437,6 +564,11 @@ function onActionClick({
       }
       break;
     }
+    case 'resetTask':
+    case 'forbidTask': {
+      message.info('功能待实现');
+      break;
+    }
     case 'detail': {
       if (row.id) onViewDetail(row.id);
       break;
@@ -451,6 +583,28 @@ function onActionClick({
         giftUsername.value = row.username ?? '';
         giftAmount.value = undefined;
         giftModalApi.open();
+      }
+      break;
+    }
+    case 'setChain': {
+      if (row.id) {
+        chainMemberId.value = row.id;
+        chainUsername.value = row.username ?? `#${row.id}`;
+        chainAvailableBalance.value = row.availableBalance ?? null;
+        const pct = row.taskProgressPercent ?? '0.00';
+        const completed = row.completedTasks ?? 0;
+        const total = row.totalTasks ?? 0;
+        chainTaskProgress.value = `${pct}%（${completed}/${total}）`;
+        chainForm.value = {
+          chain1: row.chain1 ? Number(row.chain1) : null,
+          chain1Amount: row.chain1Amount ?? null,
+          chain2: row.chain2 ? Number(row.chain2) : null,
+          chain2Amount: row.chain2Amount ?? null,
+          chain3: row.chain3 ? Number(row.chain3) : null,
+          chain3Amount: row.chain3Amount ?? null,
+          chainVersion: row.chainVersion ?? 'new',
+        };
+        chainModalApi.open();
       }
       break;
     }
@@ -1107,6 +1261,62 @@ async function onUpdate(values: Record<string, any>) {
           </div>
         </div>
       </template>
+
+      <!-- 任务情况列 -->
+      <template #task_info="{ row }">
+        <div class="member-kv-cell space-y-0.5 text-left text-xs/5">
+          <div class="font-medium text-red-500">
+            任务进度{{ row.taskProgressPercent ?? '0.00' }}%
+          </div>
+          <div class="text-gray-700">
+            已完成任务<span class="font-medium">{{ row.completedTasks ?? 0 }}</span
+            >/{{ row.totalTasks ?? 0 }}
+          </div>
+          <div class="text-gray-600">
+            信誉值:{{ row.reputation ?? 100 }}
+          </div>
+        </div>
+      </template>
+
+      <!-- 连单信息列 -->
+      <template #chain_info="{ row }">
+        <div class="member-kv-cell space-y-1 text-left text-xs/5">
+          <!-- 连单槽位展示 -->
+          <template v-if="row.chain1">
+            <div class="text-gray-700">
+              第{{ row.chain1 }}单:卡负数金额{{ row.chain1Amount ?? 0 }}
+            </div>
+            <div v-if="row.chain2" class="text-gray-700">
+              第{{ row.chain2 }}单:卡负数金额{{ row.chain2Amount ?? 0 }}
+            </div>
+            <div v-if="row.chain3" class="text-gray-700">
+              第{{ row.chain3 }}单:卡负数金额{{ row.chain3Amount ?? 0 }}
+            </div>
+          </template>
+          <template v-else>
+            <div class="text-gray-400">未设置</div>
+          </template>
+          <!-- 版本标签 -->
+          <div class="text-gray-400">
+            （{{ row.chainVersion === 'new' ? '新' : '老' }}）
+          </div>
+          <!-- 修改组合次数按钮 -->
+          <button
+            class="mt-0.5 rounded bg-red-400 px-2 py-0.5 text-xs text-white hover:bg-red-500"
+            @click.stop="openComboCountModal(row)"
+          >
+            修改组合次数(当前X{{ row.comboCount ?? 0 }})
+          </button>
+          <!-- 取消连单（仅有连单时显示） -->
+          <button
+            v-if="row.chain1"
+            class="mt-0.5 rounded bg-blue-400 px-2 py-0.5 text-xs text-white hover:bg-blue-500"
+            @click.stop="onCancelChain(row)"
+          >
+            取消连单
+          </button>
+        </div>
+      </template>
     </Grid>
 
     <CreateDrawer title="创建会员">
@@ -1258,6 +1468,147 @@ async function onUpdate(values: Record<string, any>) {
         </div>
       </div>
     </WithdrawAddressModal>
+
+    <!-- 连单设置弹窗 -->
+    <ChainModal class="w-[640px]">
+      <div class="space-y-4 py-1">
+        <!-- 只读信息行 -->
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <div>
+            <div class="mb-1 text-gray-500">会员名称</div>
+            <div
+              class="rounded border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
+            >
+              {{ chainUsername || '-' }}
+            </div>
+          </div>
+          <div>
+            <div class="mb-1 text-gray-500">账户余额</div>
+            <div
+              class="rounded border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
+            >
+              {{ chainAvailableBalance ?? '-' }}
+            </div>
+          </div>
+          <div class="col-span-2">
+            <div class="mb-1 text-gray-500">任务进度</div>
+            <div
+              class="rounded border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
+            >
+              {{ chainTaskProgress || '0/0' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- 连单槽位 -->
+        <div class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+          <div>
+            <div class="mb-1 text-gray-600">连单1</div>
+            <InputNumber
+              v-model:value="chainForm.chain1"
+              :controls="false"
+              class="w-full"
+              placeholder="单号"
+              :precision="0"
+              :min="1"
+            />
+          </div>
+          <div>
+            <div class="mb-1 text-gray-600">连单1金额</div>
+            <InputNumber
+              v-model:value="chainForm.chain1Amount"
+              :controls="false"
+              class="w-full"
+              placeholder="卡负数金额"
+              :step="0.01"
+            />
+          </div>
+          <div>
+            <div class="mb-1 text-gray-600">连单2</div>
+            <InputNumber
+              v-model:value="chainForm.chain2"
+              :controls="false"
+              class="w-full"
+              placeholder="单号（可选）"
+              :precision="0"
+              :min="1"
+            />
+          </div>
+          <div>
+            <div class="mb-1 text-gray-600">连单2金额</div>
+            <InputNumber
+              v-model:value="chainForm.chain2Amount"
+              :controls="false"
+              class="w-full"
+              placeholder="卡负数金额"
+              :step="0.01"
+            />
+          </div>
+          <div>
+            <div class="mb-1 text-gray-600">连单3</div>
+            <InputNumber
+              v-model:value="chainForm.chain3"
+              :controls="false"
+              class="w-full"
+              placeholder="单号（可选）"
+              :precision="0"
+              :min="1"
+            />
+          </div>
+          <div>
+            <div class="mb-1 text-gray-600">连单3金额</div>
+            <InputNumber
+              v-model:value="chainForm.chain3Amount"
+              :controls="false"
+              class="w-full"
+              placeholder="卡负数金额"
+              :step="0.01"
+            />
+          </div>
+        </div>
+
+        <!-- 版本选择 -->
+        <div class="text-sm">
+          <div class="mb-1 text-gray-600">连单版本</div>
+          <Select
+            v-model:value="chainForm.chainVersion"
+            class="w-full"
+            :options="[
+              { label: '新版（新）', value: 'new' },
+              { label: '旧版（老）', value: 'old' },
+            ]"
+          />
+        </div>
+
+        <p class="text-center text-sm font-medium text-red-500">
+          连单设置表单编辑
+        </p>
+      </div>
+    </ChainModal>
+
+    <!-- 修改组合次数弹窗 -->
+    <ComboCountModal class="w-[480px]">
+      <div class="space-y-3 py-1">
+        <div class="text-sm">
+          <span class="text-gray-500">会员：</span>
+          <span>{{ comboUsername }}</span>
+        </div>
+        <div>
+          <div class="mb-1 text-sm text-gray-600">组合次数</div>
+          <InputNumber
+            v-model:value="comboCount"
+            class="w-full"
+            :min="0"
+            :precision="0"
+            :controls="false"
+            placeholder="请输入组合次数"
+          />
+        </div>
+        <p class="text-xs text-gray-400">
+          设置该连单组合要执行或重复的规则次数。
+        </p>
+      </div>
+    </ComboCountModal>
 
     <DetailModal title="会员详情" class="w-[920px]">
       <div
