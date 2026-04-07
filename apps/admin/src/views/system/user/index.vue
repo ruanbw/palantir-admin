@@ -11,7 +11,6 @@ import type { UserApi } from '#/api/core/user';
 
 import { ref } from 'vue';
 
-import { AccessControl } from '@vben/access';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
 import { Button, Modal, Tag } from 'ant-design-vue';
@@ -429,9 +428,15 @@ function onEditUser(row: RowType) {
  * 创建用户
  */
 async function onCreate(values: Record<string, any>) {
+  let roleIds: string[] = [];
+  if (Array.isArray(values.roleIds)) {
+    roleIds = values.roleIds;
+  } else if (values.roleIds) {
+    roleIds = [values.roleIds];
+  }
   const payload: UserApi.CreateUserParams = {
     ...(values as UserApi.CreateUserParams),
-    roleIds: (values.roleIds || []).map(Number),
+    roleIds: roleIds.map(Number),
   };
   await createUserApi(payload);
   createdrawerApi.close();
@@ -442,9 +447,15 @@ async function onCreate(values: Record<string, any>) {
  * 更新用户
  */
 async function onUpdate(values: Record<string, any>) {
+  let roleIds: string[] = [];
+  if (Array.isArray(values.roleIds)) {
+    roleIds = values.roleIds;
+  } else if (values.roleIds) {
+    roleIds = [values.roleIds];
+  }
   const payload: UserApi.UpdateUserParams = {
     ...(values as UserApi.UpdateUserParams),
-    roleIds: (values.roleIds || []).map(Number),
+    roleIds: roleIds.map(Number),
   };
   await updateUserApi(payload);
   updatedrawerApi.close();
@@ -476,11 +487,9 @@ async function onDeleteUser(row: RowType) {
   <Page>
     <Grid>
       <template #toolbar-tools>
-        <AccessControl :codes="['admin']">
-          <Button class="mr-2" type="primary" @click="onCreateUser">
-            添加用户
-          </Button>
-        </AccessControl>
+        <Button class="mr-2" type="primary" @click="onCreateUser">
+          添加用户
+        </Button>
       </template>
       <template #status="{ row }">
         <Tag :color="USER_STATUS_TAG_TYPE[row.status] as any">
@@ -491,12 +500,9 @@ async function onDeleteUser(row: RowType) {
         {{ USER_TYPE[row.type] || row.type }}
       </template>
       <template #action="{ row }">
-        <AccessControl :codes="['admin']">
-          <Button type="link" @click="onEditUser(row)">编辑</Button>
-        </AccessControl>
-        <AccessControl :codes="['admin']">
-          <Button danger type="link" @click="onDeleteUser(row)"> 删除 </Button>
-        </AccessControl>
+        <Button type="link" @click="onEditUser(row)">编辑</Button>
+
+        <Button danger type="link" @click="onDeleteUser(row)"> 删除 </Button>
       </template>
     </Grid>
     <CreateDrawer title="创建用户">

@@ -11,7 +11,6 @@ import type { MemberApi } from '#/api/core/member';
 
 import { computed, ref, watch } from 'vue';
 
-import { AccessControl } from '@vben/access';
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 
 import {
@@ -399,11 +398,20 @@ const [ChainModal, chainModalApi] = useVbenModal({
     chainModalApi.lock();
     try {
       await setMemberChainApi(id, {
-        chain1: chainForm.value.chain1 != null ? String(chainForm.value.chain1) : null,
+        chain1:
+          chainForm.value.chain1 == null
+            ? null
+            : String(chainForm.value.chain1),
         chain1Amount: chainForm.value.chain1Amount ?? null,
-        chain2: chainForm.value.chain2 != null ? String(chainForm.value.chain2) : null,
+        chain2:
+          chainForm.value.chain2 == null
+            ? null
+            : String(chainForm.value.chain2),
         chain2Amount: chainForm.value.chain2Amount ?? null,
-        chain3: chainForm.value.chain3 != null ? String(chainForm.value.chain3) : null,
+        chain3:
+          chainForm.value.chain3 == null
+            ? null
+            : String(chainForm.value.chain3),
         chain3Amount: chainForm.value.chain3Amount ?? null,
         chainVersion: chainForm.value.chainVersion || 'new',
       });
@@ -564,17 +572,17 @@ function onActionClick({
       }
       break;
     }
-    case 'resetTask':
-    case 'forbidTask': {
-      message.info('功能待实现');
-      break;
-    }
     case 'detail': {
       if (row.id) onViewDetail(row.id);
       break;
     }
     case 'edit': {
       onEditMember(row);
+      break;
+    }
+    case 'forbidTask':
+    case 'resetTask': {
+      message.info('功能待实现');
       break;
     }
     case 'giftBalance': {
@@ -1126,26 +1134,24 @@ async function onUpdate(values: Record<string, any>) {
   <Page>
     <Grid>
       <template #toolbar-tools>
-        <AccessControl :codes="['admin']">
-          <Space>
-            <Button
-              type="primary"
-              ghost
-              :loading="grabShiftBusy"
-              @click="onStartWithdrawGrabShift"
-            >
-              提款抢单·上班
-            </Button>
-            <Button
-              danger
-              :loading="grabShiftBusy"
-              @click="onEndWithdrawGrabShift"
-            >
-              提款抢单·下班
-            </Button>
-            <Button type="primary" @click="onCreateMember">添加会员</Button>
-          </Space>
-        </AccessControl>
+        <Space>
+          <Button
+            type="primary"
+            ghost
+            :loading="grabShiftBusy"
+            @click="onStartWithdrawGrabShift"
+          >
+            提款抢单·上班
+          </Button>
+          <Button
+            danger
+            :loading="grabShiftBusy"
+            @click="onEndWithdrawGrabShift"
+          >
+            提款抢单·下班
+          </Button>
+          <Button type="primary" @click="onCreateMember">添加会员</Button>
+        </Space>
       </template>
       <template #base_info="{ row }">
         <div
@@ -1269,12 +1275,12 @@ async function onUpdate(values: Record<string, any>) {
             任务进度{{ row.taskProgressPercent ?? '0.00' }}%
           </div>
           <div class="text-gray-700">
-            已完成任务<span class="font-medium">{{ row.completedTasks ?? 0 }}</span
+            已完成任务<span class="font-medium">{{
+              row.completedTasks ?? 0
+            }}</span
             >/{{ row.totalTasks ?? 0 }}
           </div>
-          <div class="text-gray-600">
-            信誉值:{{ row.reputation ?? 100 }}
-          </div>
+          <div class="text-gray-600">信誉值:{{ row.reputation ?? 100 }}</div>
         </div>
       </template>
 
@@ -1302,7 +1308,7 @@ async function onUpdate(values: Record<string, any>) {
           </div>
           <!-- 修改组合次数按钮 -->
           <button
-            class="mt-0.5 rounded bg-red-400 px-2 py-0.5 text-xs text-white hover:bg-red-500"
+            class="mt-0.5 rounded-sm bg-red-400 px-2 py-0.5 text-xs text-white hover:bg-red-500"
             @click.stop="openComboCountModal(row)"
           >
             修改组合次数(当前X{{ row.comboCount ?? 0 }})
@@ -1310,7 +1316,7 @@ async function onUpdate(values: Record<string, any>) {
           <!-- 取消连单（仅有连单时显示） -->
           <button
             v-if="row.chain1"
-            class="mt-0.5 rounded bg-blue-400 px-2 py-0.5 text-xs text-white hover:bg-blue-500"
+            class="mt-0.5 rounded-sm bg-blue-400 px-2 py-0.5 text-xs text-white hover:bg-blue-500"
             @click.stop="onCancelChain(row)"
           >
             取消连单
@@ -1477,7 +1483,7 @@ async function onUpdate(values: Record<string, any>) {
           <div>
             <div class="mb-1 text-gray-500">会员名称</div>
             <div
-              class="rounded border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
+              class="rounded-sm border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
             >
               {{ chainUsername || '-' }}
             </div>
@@ -1485,7 +1491,7 @@ async function onUpdate(values: Record<string, any>) {
           <div>
             <div class="mb-1 text-gray-500">账户余额</div>
             <div
-              class="rounded border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
+              class="rounded-sm border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
             >
               {{ chainAvailableBalance ?? '-' }}
             </div>
@@ -1493,7 +1499,7 @@ async function onUpdate(values: Record<string, any>) {
           <div class="col-span-2">
             <div class="mb-1 text-gray-500">任务进度</div>
             <div
-              class="rounded border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
+              class="rounded-sm border border-gray-200 bg-gray-50 px-3 py-1.5 text-gray-600"
             >
               {{ chainTaskProgress || '0/0' }}
             </div>
