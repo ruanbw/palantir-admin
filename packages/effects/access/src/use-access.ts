@@ -27,8 +27,11 @@ function useAccess() {
    * @param codes
    */
   function hasAccessByCodes(codes: string[]) {
+    // 系统用户拥有全部权限
+    if (accessStore.userType === 'system') {
+      return true;
+    }
     const userCodesSet = new Set(accessStore.accessCodes);
-
     const intersection = codes.filter((item) => userCodesSet.has(item));
     return intersection.length > 0;
   }

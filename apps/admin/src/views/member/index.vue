@@ -12,6 +12,7 @@ import type { MemberApi } from '#/api/core/member';
 import { computed, ref, watch } from 'vue';
 
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { useAccess } from '@vben/access';
 
 import {
   Button,
@@ -50,6 +51,8 @@ import { useNetworkAddressCatalog } from '#/composables/useNetworkAddressCatalog
 import { WITHDRAW_CURRENCY_OPTIONS } from '#/constants/withdraw-currency';
 
 import { useColumns } from './data';
+
+const { hasAccessByCodes } = useAccess();
 
 /** 会员账号类型（与后端 MemberAccountKind 取值一致） */
 const memberAccountKindOptions = [
@@ -715,7 +718,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: DeepPartial<VxeTableGridOptions<MemberApi.MemberPageVo>> = {
-  columns: useColumns(onActionClick),
+  columns: useColumns(onActionClick, hasAccessByCodes),
   stripe: true,
   showOverflow: false,
   keepSource: true,

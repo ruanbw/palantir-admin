@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui';
-import type { BasicOption, DeepPartial } from '@vben/types';
+import type { DeepPartial } from '@vben/types';
 
 import type { VbenFormProps } from '#/adapter/form';
 import type {
@@ -9,23 +9,24 @@ import type {
 } from '#/adapter/vxe-table';
 import type { UserApi } from '#/api/core/user';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 
-import { Button, Modal, Tag } from 'ant-design-vue';
+import { Button, Checkbox, message, Modal, Tag } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   createUserApi,
   deleteUserApi,
-  getRoleOptionsApi,
   getUserApi,
   getUserListApi,
   updateUserApi,
+  updateUserPermissionsApi,
 } from '#/api';
 import {
+  AGENT_PERMISSIONS,
   USER_STATUS,
   USER_STATUS_OPTIONS,
   USER_STATUS_TAG_TYPE,
@@ -40,9 +41,11 @@ interface RowType extends UserApi.PaginatedUser {
   password: string;
 }
 
-const roleOptions = ref<BasicOption[]>([]);
-const roleLoading = ref(false);
-let roleSearchTimer: number | undefined;
+// 权限配置弹窗相关
+const permissionModalVisible = ref(false);
+const permissionLoading = ref(false);
+const currentUser = ref<UserApi.PaginatedUser | null>(null);
+const selectedPermissions = ref<string[]>([]);
 
 /**
  * 查询表单选项
@@ -99,11 +102,68 @@ function onActionClick({
       onEditUser(row as RowType);
       break;
     }
+    case 'permission': {
+      onOpenPermissionModal(row as RowType);
+      break;
+    }
     default: {
       break;
     }
   }
 }
+
+/**
+ * 打开权限配置弹窗
+ */
+async function onOpenPermissionModal(row: RowType) {
+  currentUser.value = row;
+  // 从接口获取最新的权限信息
+  try {
+    const userInfo = await getUserApi(row.id);
+    selectedPermissions.value = userInfo.permissionCodes || [];
+  } catch {
+    selectedPermissions.value = row.permissionCodes || [];
+  }
+  permissionModalVisible.value = true;
+}
+
+/**
+ * 保存权限配置
+ */
+async function onSavePermissions() {
+  if (!currentUser.value) return;
+
+  permissionLoading.value = true;
+  try {
+    await updateUserPermissionsApi(currentUser.value.id, {
+      permissionCodes: selectedPermissions.value,
+    });
+    message.success('权限配置成功');
+    permissionModalVisible.value = false;
+    await GridApi.reload();
+  } catch {
+    message.error('权限配置失败');
+  } finally {
+    permissionLoading.value = false;
+  }
+}
+
+/**
+ * 关闭权限配置弹窗
+ */
+function onClosePermissionModal() {
+  permissionModalVisible.value = false;
+  currentUser.value = null;
+  selectedPermissions.value = [];
+}
+
+/**
+ * 计算当前用户的显示名称
+ */
+const currentUserDisplayName = computed(() => {
+  if (!currentUser.value) return '';
+  return `${currentUser.value.nickName} (${currentUser.value.username || currentUser.value.id})`;
+});
 
 /**
  * 表格选项
@@ -248,23 +308,6 @@ const schema: VbenFormSchema[] = [
   },
   {
     // 组件需要在 #/adapter.ts内注册，并加上类型
-    component: 'VbenSelect',
-    // 对应组件的参数
-    componentProps: {
-      showSearch: true,
-      filterOption: false,
-      mode: 'multiple',
-      onSearch: onRoleRemoteSearch,
-      options: roleOptions.value,
-      placeholder: '请选择',
-    },
-    // 字段名
-    fieldName: 'roleIds',
-    // 界面显示的label
-    label: '角色',
-  },
-  {
-    // 组件需要在 #/adapter.ts内注册，并加上类型
     component: 'Input',
     // 对应组件的参数
     componentProps: {
@@ -329,19 +372,6 @@ const [CreateDrawer, createdrawerApi] = useVbenDrawer({
   showConfirmButton: false,
   onOpened: async () => {
     await CreateFormApi.resetForm();
-    await fetchRoleOptions();
-    CreateFormApi.updateSchema([
-      {
-        fieldName: 'roleIds',
-        componentProps: {
-          options: roleOptions.value,
-          showSearch: true,
-          filterOption: false,
-          mode: 'multiple',
-          onSearch: onRoleRemoteSearch,
-        },
-      },
-    ]);
   },
 });
 
@@ -358,56 +388,9 @@ const [UpdateDrawer, updatedrawerApi] = useVbenDrawer({
       return;
     }
     const res = await getUserApi(row.id);
-
-    // 将 roleIds 从数字数组转换为字符串数组，以匹配下拉选项的 value 格式
-    const formValues = {
-      ...res,
-      roleIds: res.roleIds
-        ? res.roleIds.map((id: number) => id.toString())
-        : [],
-    };
-
-    UpdateFormApi.setValues(formValues);
-    await fetchRoleOptions();
-    UpdateFormApi.updateSchema([
-      {
-        fieldName: 'roleIds',
-        componentProps: {
-          options: roleOptions.value,
-          showSearch: true,
-          filterOption: false,
-          mode: 'multiple',
-          onSearch: onRoleRemoteSearch,
-        },
-      },
-    ]);
+    UpdateFormApi.setValues(res);
   },
 });
-
-/**
- * 远程搜索角色（对接 GET /roles/options）
- */
-async function fetchRoleOptions(keyword = '') {
-  roleLoading.value = true;
-  try {
-    const list = await getRoleOptionsApi(keyword);
-    roleOptions.value = (list || []).map((item: any) => ({
-      label: item.label,
-      value: String(item.value),
-    }));
-  } finally {
-    roleLoading.value = false;
-  }
-}
-
-function onRoleRemoteSearch(query: string) {
-  if (roleSearchTimer) {
-    window.clearTimeout(roleSearchTimer);
-  }
-  roleSearchTimer = window.setTimeout(() => {
-    fetchRoleOptions(query);
-  }, 250);
-}
 
 /**
  * 创建用户
@@ -428,17 +411,7 @@ function onEditUser(row: RowType) {
  * 创建用户
  */
 async function onCreate(values: Record<string, any>) {
-  let roleIds: string[] = [];
-  if (Array.isArray(values.roleIds)) {
-    roleIds = values.roleIds;
-  } else if (values.roleIds) {
-    roleIds = [values.roleIds];
-  }
-  const payload: UserApi.CreateUserParams = {
-    ...(values as UserApi.CreateUserParams),
-    roleIds: roleIds.map(Number),
-  };
-  await createUserApi(payload);
+  await createUserApi(values as UserApi.CreateUserParams);
   createdrawerApi.close();
   await GridApi.reload();
 }
@@ -447,17 +420,7 @@ async function onCreate(values: Record<string, any>) {
  * 更新用户
  */
 async function onUpdate(values: Record<string, any>) {
-  let roleIds: string[] = [];
-  if (Array.isArray(values.roleIds)) {
-    roleIds = values.roleIds;
-  } else if (values.roleIds) {
-    roleIds = [values.roleIds];
-  }
-  const payload: UserApi.UpdateUserParams = {
-    ...(values as UserApi.UpdateUserParams),
-    roleIds: roleIds.map(Number),
-  };
-  await updateUserApi(payload);
+  await updateUserApi(values as UserApi.UpdateUserParams);
   updatedrawerApi.close();
   await GridApi.reload();
 }
@@ -499,11 +462,6 @@ async function onDeleteUser(row: RowType) {
       <template #type="{ row }">
         {{ USER_TYPE[row.type] || row.type }}
       </template>
-      <template #action="{ row }">
-        <Button type="link" @click="onEditUser(row)">编辑</Button>
-
-        <Button danger type="link" @click="onDeleteUser(row)"> 删除 </Button>
-      </template>
     </Grid>
     <CreateDrawer title="创建用户">
       <CreateForm />
@@ -511,5 +469,29 @@ async function onDeleteUser(row: RowType) {
     <UpdateDrawer title="编辑用户">
       <UpdateForm />
     </UpdateDrawer>
+
+    <!-- 权限配置弹窗 -->
+    <Modal
+      v-model:open="permissionModalVisible"
+      title="配置权限"
+      :confirm-loading="permissionLoading"
+      @ok="onSavePermissions"
+      @cancel="onClosePermissionModal"
+    >
+      <div class="mb-4">
+        <span class="font-medium">用户：</span>
+        <span>{{ currentUserDisplayName }}</span>
+      </div>
+      <Checkbox.Group v-model:value="selectedPermissions" class="flex flex-col">
+        <Checkbox
+          v-for="permission in AGENT_PERMISSIONS"
+          :key="permission.code"
+          :value="permission.code"
+          class="mb-2"
+        >
+          {{ permission.label }}
+        </Checkbox>
+      </Checkbox.Group>
+    </Modal>
   </Page>
 </template>

@@ -30,7 +30,9 @@ export function useAgentLoginRequestSse() {
   const abortController = ref<AbortController | null>(null);
   const activeRunId = ref(0);
 
-  const enabled = computed(() => Boolean(accessStore.accessToken));
+  const enabled = computed(
+    () => Boolean(accessStore.accessToken) && accessStore.userType !== 'agent',
+  );
 
   function sleep(ms: number, signal: AbortSignal) {
     return new Promise<void>((resolve, reject) => {

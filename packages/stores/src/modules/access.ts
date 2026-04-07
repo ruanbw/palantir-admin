@@ -12,6 +12,10 @@ interface AccessState {
    */
   accessCodes: string[];
   /**
+   * 用户类型（system/agent）
+   */
+  userType?: 'agent' | 'system';
+  /**
    * 可访问的菜单列表
    */
   accessMenus: MenuRecordRaw[];
@@ -76,6 +80,9 @@ export const useAccessStore = defineStore('core-access', {
     setAccessCodes(codes: string[]) {
       this.accessCodes = codes;
     },
+    setUserType(type: 'agent' | 'system') {
+      this.userType = type;
+    },
     setAccessMenus(menus: MenuRecordRaw[]) {
       this.accessMenus = menus;
     },
@@ -113,6 +120,7 @@ export const useAccessStore = defineStore('core-access', {
     accessCodes: [],
     accessMenus: [],
     accessRoutes: [],
+    userType: undefined,
     accessToken: null,
     isAccessChecked: false,
     isLockScreen: false,

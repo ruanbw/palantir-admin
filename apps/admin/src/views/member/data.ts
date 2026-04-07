@@ -1,8 +1,11 @@
 import type { OnActionClickFn, VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MemberApi } from '#/api/core/member';
 
+export type PermissionChecker = (codes: string[]) => boolean;
+
 export function useColumns(
   onActionClick: OnActionClickFn<MemberApi.MemberPageVo>,
+  hasPermission: PermissionChecker,
 ): VxeTableGridOptions<MemberApi.MemberPageVo>['columns'] {
   return [
     {
@@ -86,19 +89,23 @@ export function useColumns(
             code: 'toggleLoginAllowed',
             text: (row: MemberApi.MemberPageVo) =>
               row.status === 'normal' ? '禁止登录' : '允许登录',
+            show: hasPermission(['member:login:toggle']),
           },
           {
             code: 'toggleWithdrawForbidden',
             text: (row: MemberApi.MemberPageVo) =>
               row.withdrawForbidden ? '允许提现' : '禁止提现',
+            show: hasPermission(['member:withdraw:toggle']),
           },
           {
             code: 'giftBalance',
             text: '赠送余额',
+            show: hasPermission(['member:balance:gift']),
           },
           {
             code: 'balanceAdjust',
             text: '加扣款',
+            show: hasPermission(['member:balance:adjust']),
           },
           {
             code: 'checkIn',

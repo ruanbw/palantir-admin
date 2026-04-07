@@ -69,3 +69,13 @@ export async function updatePermissionApi(data: PermissionApi.Permission) {
 export async function deletePermissionApi(id: number) {
   return requestClient.delete(`/permissions/${id}`);
 }
+
+export interface AgentPermissionItem {
+  code: string;
+  label: string;
+}
+
+/** 获取代理权限列表 */
+export async function getAgentPermissionsApi() {
+  return requestClient.get<AgentPermissionItem[]>('/permissions/agent');
+}

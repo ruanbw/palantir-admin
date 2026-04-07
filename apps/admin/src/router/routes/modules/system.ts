@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/system/user',
     component: () => import('#/views/system/user/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:users',
       order: 100,
       title: '用户管理',

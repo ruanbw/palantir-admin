@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/network-addresses',
     component: () => import('#/views/network-address/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:network',
       order: 3,
       title: '网络地址',

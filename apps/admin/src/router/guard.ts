@@ -95,9 +95,14 @@ function setupAccessGuard(router: Router) {
     const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
     const userRoles = userInfo.roles ?? [];
 
+    // 将用户类型添加到角色列表中，用于路由权限过滤
+    const rolesWithUserType = accessStore.userType
+      ? [...userRoles, accessStore.userType]
+      : userRoles;
+
     // 生成菜单和路由
     const { accessibleMenus, accessibleRoutes } = await generateAccess({
-      roles: userRoles,
+      roles: rolesWithUserType,
       router,
       // 则会在菜单中显示，但是访问会被重定向到403
       routes: accessRoutes,

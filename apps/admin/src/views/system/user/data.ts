@@ -42,6 +42,11 @@ export function useColumns(
         name: 'CellOperation',
         options: [
           'edit', // 默认的编辑按钮
+          {
+            code: 'permission',
+            text: '配置权限',
+            show: (row: UserApi.PaginatedUser) => row.type === 'agent',
+          },
           'delete', // 默认的删除按钮
         ],
       },

@@ -6,6 +6,8 @@ import { requestClient } from '#/api/request';
 
 export type UserInfoVo = UserInfo & {
   roleIds: number[];
+  type?: 'system' | 'agent';
+  permissionCodes?: string[];
 };
 
 export const USER_STATUS = {
@@ -101,6 +103,10 @@ export namespace UserApi {
      */
     nickName: string;
     /**
+     * 用户名/账号
+     */
+    username?: string;
+    /**
      * 状态 正常、冻结、删除
      */
     status: keyof typeof USER_STATUS;
@@ -109,6 +115,11 @@ export namespace UserApi {
      * 用户类型：system/agent
      */
     type: UserType;
+
+    /**
+     * 权限码列表（仅代理用户有此字段）
+     */
+    permissionCodes?: string[];
   }
 
   export interface AccessResult {
@@ -197,3 +208,32 @@ export interface UpdateProfileParams {
 export async function updateProfileApi(params: UpdateProfileParams) {
   return requestClient.post('/users/profile', params);
 }
+
+/**
+ * 更新用户权限接口参数
+ */
+export interface UpdatePermissionsParams {
+  permissionCodes: string[];
+}
+
+/**
+ * 更新用户权限
+ */
+export async function updateUserPermissionsApi(
+  userId: number,
+  params: UpdatePermissionsParams,
+) {
+  return requestClient.put(`/users/${userId}/permissions`, params);
+}
+
+/**
+ * 代理权限码定义
+ */
+export const AGENT_PERMISSIONS = [
+  { code: 'member:login:toggle', label: '允许控制会员登录' },
+  { code: 'member:withdraw:toggle', label: '允许会员提现' },
+  { code: 'member:balance:adjust', label: '允许加扣款操作' },
+  { code: 'member:balance:gift', label: '允许赠送余额' },
+] as const;
+
+export type AgentPermissionCode = (typeof AGENT_PERMISSIONS)[number]['code'];

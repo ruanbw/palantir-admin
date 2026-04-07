@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/customer-service-links',
     component: () => import('#/views/customer-service-link/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:headphones',
       order: 2,
       title: '客服链接',

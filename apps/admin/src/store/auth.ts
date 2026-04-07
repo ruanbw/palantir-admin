@@ -1,5 +1,4 @@
-import type { UserInfo } from '@vben/types';
-import type { Recordable } from '@vben/types';
+import type { Recordable, UserInfo } from '@vben/types';
 
 import type { AuthApi } from '#/api';
 
@@ -27,9 +26,9 @@ export const useAuthStore = defineStore('auth', () => {
   const router = useRouter();
 
   const loginLoading = ref(false);
-  const loginError = ref<string | null>(null);
-  const pendingRequestId = ref<string | null>(null);
-  const pendingStartedAt = ref<number | null>(null);
+  const loginError = ref<null | string>(null);
+  const pendingRequestId = ref<null | string>(null);
+  const pendingStartedAt = ref<null | number>(null);
 
   // 轮询策略：每 3 秒一次，最长 5 分钟
   const POLL_INTERVAL_MS = 3000;
@@ -164,10 +163,9 @@ export const useAuthStore = defineStore('auth', () => {
 
       loginError.value = '等待审核超时，请稍后重试';
       return { userInfo };
-
-    } catch (e: any) {
+    } catch (error: any) {
       // vben request 会自己 message.error，这里只补充表单内可用的信息
-      loginError.value = e?.message || loginError.value || '登录失败';
+      loginError.value = error?.message || loginError.value || '登录失败';
     } finally {
       loginLoading.value = false;
       cancelPendingLogin();
@@ -202,6 +200,19 @@ export const useAuthStore = defineStore('auth', () => {
     let userInfo: null | UserInfo = null;
     userInfo = await getUserInfoApi();
     userStore.setUserInfo(userInfo);
+
+    // 设置用户类型
+    if (userInfo?.type) {
+      accessStore.setUserType(userInfo.type);
+    }
+    // 设置权限码
+    const accessCodes: string[] = [];
+    if (userInfo?.permissionCodes && userInfo.permissionCodes.length > 0) {
+      accessCodes.push(...userInfo.permissionCodes);
+    }
+    accessCodes.push(userInfo.type);
+
+    accessStore.setAccessCodes(accessCodes);
     return userInfo;
   }
 
