@@ -22,6 +22,7 @@ import {
   Modal,
   Select,
   Space,
+  Tag,
 } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
@@ -35,8 +36,9 @@ import {
   endWithdrawGrabShiftApi,
   getMemberApi,
   getMemberListApi,
+  getMemberRelationsApi,
   getUserOptionsApi,
-  getVipLevelOptionsApi,
+  getVipLevelOptions,
   giftMemberBalanceApi,
   setMemberChainApi,
   setMemberRechargeAddressApi,
@@ -132,6 +134,11 @@ const withdrawAddress = ref('');
 const checkInMemberId = ref<null | number>(null);
 const checkInUsername = ref('');
 const checkInDate = ref<dayjs.Dayjs | undefined>(dayjs());
+
+// ---- 上下级关系 ----
+const relationsMemberId = ref<null | number>(null);
+const relationsList = ref<MemberApi.MemberRelationVo[]>([]);
+const relationsLoading = ref(false);
 
 const {
   ensureLoaded: ensureNetworkAddressCatalog,
@@ -494,6 +501,62 @@ async function onViewDetail(id: number) {
   detailModalApi.setData(detail).open();
 }
 
+// ---- 上下级关系弹窗 ----
+const [RelationsModal, relationsModalApi] = useVbenModal({
+  title: '上下级关系',
+  showConfirmButton: false,
+  showCancelButton: true,
+  cancelText: '关闭',
+  onCancel() {
+    relationsModalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      relationsMemberId.value = null;
+      relationsList.value = [];
+    }
+  },
+});
+
+async function openRelationsModal(id: number, username?: string) {
+  relationsMemberId.value = id;
+  relationsLoading.value = true;
+  relationsModalApi.setState({ title: `上下级关系 - ${username ?? `#${id}`}` });
+  relationsModalApi.open();
+  try {
+    const list = await getMemberRelationsApi(id);
+    relationsList.value = list;
+  } finally {
+    relationsLoading.value = false;
+  }
+}
+
+function getRelationTypeColor(type: string): string {
+  switch (type) {
+    case 'parent':
+      return 'blue';
+    case 'self':
+      return 'green';
+    case 'child':
+      return 'orange';
+    default:
+      return 'default';
+  }
+}
+
+function formatRelationType(type: string): string {
+  switch (type) {
+    case 'parent':
+      return '上级';
+    case 'self':
+      return '自己';
+    case 'child':
+      return '下级';
+    default:
+      return type;
+  }
+}
+
 function formatMemberStatus(status?: null | string) {
   if (status === 'normal') return '正常（可登录）';
   if (status === 'pending') return '待激活（不可登录）';
@@ -577,6 +640,10 @@ function onActionClick({
     }
     case 'detail': {
       if (row.id) onViewDetail(row.id);
+      break;
+    }
+    case 'relations': {
+      if (row.id) void openRelationsModal(row.id, row.username ?? undefined);
       break;
     }
     case 'edit': {
@@ -967,10 +1034,10 @@ const vipLevelLoading = ref(false);
 const agentUserOptions = ref<BasicOption[]>([]);
 const agentUserLoading = ref(false);
 
-async function fetchVipLevelOptions() {
+function fetchVipLevelOptions() {
   vipLevelLoading.value = true;
   try {
-    const list = await getVipLevelOptionsApi();
+    const list = getVipLevelOptions();
     vipLevelOptions.value = list.map((item) => ({
       label: item.label,
       value: String(item.value),
@@ -1767,6 +1834,90 @@ async function onUpdate(values: Record<string, any>) {
         </section>
       </div>
     </DetailModal>
+
+    <!-- 上下级关系弹窗 -->
+    <RelationsModal class="w-[1000px]">
+      <div class="p-4">
+        <div v-if="relationsLoading" class="flex justify-center py-8">
+          <span class="text-gray-500">加载中...</span>
+        </div>
+        <div v-else-if="relationsList.length === 0" class="py-8 text-center text-gray-500">
+          暂无数据
+        </div>
+        <table v-else class="w-full border-collapse border border-gray-200">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">关系</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">用户名</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">手机号</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">状态</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">账号类型</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">归属代理</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">上级</th>
+              <th class="border border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-600">下级数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="item in relationsList"
+              :key="item.id"
+              :class="{ 'bg-green-50': item.relationType === 'self' }"
+            >
+              <td class="border border-gray-200 px-3 py-2 text-sm">
+                <Tag :color="getRelationTypeColor(item.relationType)">
+                  {{ formatRelationType(item.relationType) }}
+                </Tag>
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-sm font-medium">
+                {{ item.username }}
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
+                {{ item.mobile ?? '-' }}
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-sm">
+                <Tag :color="item.status === 'normal' ? 'success' : 'warning'">
+                  {{ formatMemberStatus(item.status) }}
+                </Tag>
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-sm">
+                {{ formatAccountKind(item.accountKind) }}
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
+                {{ item.agentUsername ?? '-' }}
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
+                {{ item.parentMemberUsername ?? '-' }}
+              </td>
+              <td class="border border-gray-200 px-3 py-2 text-right text-sm">
+                <span
+                  v-if="item.directChildrenCount && item.directChildrenCount > 0"
+                  class="font-medium text-blue-600"
+                >
+                  {{ item.directChildrenCount }}
+                </span>
+                <span v-else class="text-gray-400">0</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="mt-4 text-xs text-gray-500">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1">
+              <span class="inline-block h-3 w-3 rounded-full bg-blue-500"></span>
+              上级
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="inline-block h-3 w-3 rounded-full bg-green-500"></span>
+              自己
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="inline-block h-3 w-3 rounded-full bg-orange-500"></span>
+              下级
+            </span>
+          </div>
+        </div>
+      </div>
+    </RelationsModal>
   </Page>
 </template>
 

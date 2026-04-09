@@ -158,7 +158,7 @@ const form = reactive<Record<string, any>>({
 
   // 通用
   minWork: 0,
-  minDeposit: 0,
+  minWithdrawAmount: 0,
   parentRebatePercent: 0,
   registerGift: 0,
   registerGuide: '',
@@ -200,7 +200,7 @@ function applyServerToForm(data: Record<string, unknown>) {
   }
 
   form.minWork = toLong(data.minWork);
-  form.minDeposit = toLong(data.minDeposit);
+  form.minWithdrawAmount = toLong(data.minWithdrawAmount);
   form.parentRebatePercent = toFiniteNumber(data.parentRebatePercent);
   form.registerGift = toLong(data.registerGift);
   form.registerGuide = toHtml(data.registerGuide);
@@ -264,7 +264,7 @@ async function save() {
     }
 
     payload.minWork = toLong(form.minWork);
-    payload.minDeposit = toLong(form.minDeposit);
+    payload.minWithdrawAmount = toLong(form.minWithdrawAmount);
     payload.parentRebatePercent = toFiniteNumber(form.parentRebatePercent);
     payload.registerGift = toLong(form.registerGift);
     payload.registerGuide = htmlOrNull(form.registerGuide);
@@ -415,8 +415,8 @@ onMounted(() => {
               <InputNumber v-model:value="form.minWork" :min="0" class="pc-flat-input" />
             </div>
             <div class="pc-flat-cell">
-              <span class="pc-flat-label">最低取款</span>
-              <InputNumber v-model:value="form.minDeposit" :min="0" class="pc-flat-input" />
+              <span class="pc-flat-label">最低提现金额</span>
+              <InputNumber v-model:value="form.minWithdrawAmount" :min="0" class="pc-flat-input" />
             </div>
             <div class="pc-flat-cell">
               <span class="pc-flat-label">上级返佣</span>

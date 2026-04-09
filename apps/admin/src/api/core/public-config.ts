@@ -51,7 +51,8 @@ export namespace PublicConfigApi {
 
     // 通用
     minWork?: number;
-    minDeposit?: number;
+    /** 最低提现金额（USD） */
+    minWithdrawAmount?: number;
     parentRebatePercent?: number;
     /** 注册赠送（数值，与 registerGuide 富文本引导可并存） */
     registerGift?: number;

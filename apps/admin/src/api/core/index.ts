@@ -18,4 +18,4 @@ export * from './role';
 export * from './types';
 export * from './upload';
 export * from './user';
-export * from './vip-level';
+// VIP等级模块已删除，改为前端维护

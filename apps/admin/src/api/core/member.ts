@@ -238,6 +238,41 @@ export namespace MemberApi {
   export interface UpdateComboCountParams {
     comboCount: number;
   }
+
+  /** 会员上下级关系 VO */
+  export interface MemberRelationVo {
+    id: number;
+    username: string;
+    mobile?: null | string;
+    /** 会员状态：pending 不可登录，normal 可登录 */
+    status?: null | string;
+    /** 账号类型（test 测试 / formal 正式） */
+    accountKind?: null | string;
+    vipLevel?: null | number;
+    availableBalance?: null | number;
+    /** 总可用余额（availableBalance + taskCommission） */
+    totalAvailableBalance?: null | number;
+    taskCommission?: null | number;
+    downlineCommission?: null | number;
+    depositAmount?: null | number;
+    withdrawalAmount?: null | number;
+    lastLoginAt?: null | string;
+    createAt?: null | string;
+    /** 归属代理（系统用户 ID） */
+    agentUserId?: null | number;
+    /** 归属代理登录名 */
+    agentUsername?: null | string;
+    /** 上级会员 ID */
+    parentMemberId?: null | number;
+    /** 上级会员账号 */
+    parentMemberUsername?: null | string;
+    /** 关系类型：parent-上级，self-自己，child-下级 */
+    relationType: string;
+    /** 关系类型描述 */
+    relationTypeDesc?: null | string;
+    /** 直接下级数量 */
+    directChildrenCount?: null | number;
+  }
 }
 
 /**
@@ -373,12 +408,15 @@ export async function setMemberWithdrawAddressApi(
 }
 
 /**
- * VIP等级下拉选项（用于表单 Select）
+ * VIP等级下拉选项（前端维护，不再调用后端接口）
  */
-export async function getVipLevelOptionsApi(): Promise<
-  MemberApi.VipLevelOptionVo[]
-> {
-  return requestClient.get<MemberApi.VipLevelOptionVo[]>('/vip-levels/options');
+export function getVipLevelOptions(): MemberApi.VipLevelOptionVo[] {
+  return [
+    { label: 'V1', value: 1 },
+    { label: 'V2', value: 2 },
+    { label: 'V3', value: 3 },
+    { label: 'V4', value: 4 },
+  ];
 }
 
 /**
@@ -415,5 +453,16 @@ export async function cancelMemberChainApi(
 ): Promise<MemberApi.MemberDetailVo> {
   return requestClient.delete<MemberApi.MemberDetailVo>(
     `/members/${memberId}/chain`,
+  );
+}
+
+/**
+ * 查询会员上下级关系列表
+ */
+export async function getMemberRelationsApi(
+  memberId: number | string,
+): Promise<MemberApi.MemberRelationVo[]> {
+  return requestClient.get<MemberApi.MemberRelationVo[]>(
+    `/members/${memberId}/relations`,
   );
 }

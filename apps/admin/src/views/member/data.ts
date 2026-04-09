@@ -123,6 +123,10 @@ export function useColumns(
             code: 'detail',
             text: '详情',
           },
+          {
+            code: 'relations',
+            text: '上下级',
+          },
         ],
       },
       field: 'operation',
