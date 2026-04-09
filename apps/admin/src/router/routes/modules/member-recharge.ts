@@ -8,7 +8,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:banknote',
       order: 1,
-      title: '充值记录',
+      title: '充值管理',
     },
   },
 ];

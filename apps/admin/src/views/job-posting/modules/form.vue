@@ -26,53 +26,27 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (!valid) return;
 
     const values = await formApi.getValues<{
-      contactEmail?: string;
-      department?: string;
-      description: string;
-      employmentType: JobPostingApi.EmploymentType;
-      headcount?: number;
-      location?: string;
-      salaryRange?: string;
-      sortOrder?: number;
-      status: JobPostingApi.JobPostingStatus;
       title: string;
+      salary?: string;
+      content?: string;
     }>();
 
     drawerApi.lock();
     try {
-      const department = values.department?.trim();
-      const location = values.location?.trim();
-      const salaryRange = values.salaryRange?.trim();
-      const contactEmail = values.contactEmail?.trim();
-      const headcount = values.headcount ?? 1;
-      const sortOrder = values.sortOrder ?? 0;
       const title = values.title.trim();
-      const description = values.description.trim();
+      const salary = values.salary?.trim();
+      const content = values.content?.trim();
 
       await (id.value === undefined
         ? createJobPosting({
             title,
-            employmentType: values.employmentType,
-            headcount,
-            description,
-            sortOrder,
-            status: values.status,
-            ...(department ? { department } : {}),
-            ...(location ? { location } : {}),
-            ...(salaryRange ? { salaryRange } : {}),
-            ...(contactEmail ? { contactEmail } : {}),
+            ...(salary ? { salary } : {}),
+            ...(content ? { content } : {}),
           })
         : updateJobPosting(id.value, {
             title,
-            department: department ?? '',
-            location: location ?? '',
-            employmentType: values.employmentType,
-            salaryRange: salaryRange ?? '',
-            headcount,
-            description,
-            sortOrder,
-            status: values.status,
-            contactEmail: contactEmail ?? '',
+            salary: salary ?? '',
+            content: content ?? '',
           }));
 
       emits('success');
@@ -96,15 +70,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
     formApi.setValues({
       title: data.title,
-      department: data.department ?? undefined,
-      location: data.location ?? undefined,
-      employmentType: data.employmentType,
-      salaryRange: data.salaryRange ?? undefined,
-      headcount: data.headcount ?? 1,
-      description: data.description ?? '',
-      sortOrder: data.sortOrder ?? 0,
-      status: data.status ?? 'DRAFT',
-      contactEmail: data.contactEmail ?? undefined,
+      salary: data.salary ?? undefined,
+      content: data.content ?? '',
     });
   },
 });

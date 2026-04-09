@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:refresh-cw',
       order: 3,
-      title: '充值地址变更申请',
+      title: '充值地址',
     },
   },
 ];

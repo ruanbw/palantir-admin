@@ -3,66 +3,33 @@ import type { PageResult } from '#/api/core/types';
 import { requestClient } from '#/api/request';
 
 export namespace JobPostingApi {
-  export type EmploymentType =
-    | 'FULL_TIME'
-    | 'PART_TIME'
-    | 'INTERN'
-    | 'CONTRACT'
-    | 'OTHER';
-
-  export type JobPostingStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
-
   export interface JobPostingPageVo {
     id: number;
     title: string;
-    department?: null | string;
-    location?: null | string;
-    employmentType?: EmploymentType;
-    salaryRange?: null | string;
-    headcount?: null | number;
-    sortOrder?: null | number;
-    status?: JobPostingStatus;
-    contactEmail?: null | string;
+    salary?: null | string;
+    content?: null | string;
     createAt?: string;
     updateAt?: string;
   }
 
-  export interface JobPostingDetailVo extends JobPostingPageVo {
-    description: string;
-  }
+  export interface JobPostingDetailVo extends JobPostingPageVo {}
 
   export interface SaveJobPostingDto {
     title: string;
-    department?: string;
-    location?: string;
-    employmentType: EmploymentType;
-    salaryRange?: string;
-    headcount?: number;
-    description: string;
-    sortOrder?: number;
-    status?: JobPostingStatus;
-    contactEmail?: string;
+    salary?: string;
+    content?: string;
   }
 
   export interface UpdateJobPostingDto {
     title?: string;
-    department?: string;
-    location?: string;
-    employmentType?: EmploymentType;
-    salaryRange?: string;
-    headcount?: number;
-    description?: string;
-    sortOrder?: number;
-    status?: JobPostingStatus;
-    contactEmail?: string;
+    salary?: string;
+    content?: string;
   }
 
   export interface PageJobPostingParams {
     current: number;
     size: number;
     title?: string;
-    status?: JobPostingStatus;
-    department?: string;
   }
 }
 

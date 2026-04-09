@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
       authority: ['system'],
       icon: 'lucide:headphones',
       order: 2,
-      title: '客服链接',
+      title: '客服添加',
     },
   },
 ];

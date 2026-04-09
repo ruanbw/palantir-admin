@@ -1,7 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { $t } from '#/locales';
-
 const routes: RouteRecordRaw[] = [
   {
     name: 'Analytics',
@@ -11,7 +9,7 @@ const routes: RouteRecordRaw[] = [
       affixTab: true,
       order: 0,
       icon: 'lucide:area-chart',
-      title: $t('page.dashboard.analytics'),
+      title: '主页统计',
     },
   },
 ];

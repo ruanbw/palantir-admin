@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
       authority: ['system'],
       icon: 'lucide:users',
       order: 100,
-      title: '用户管理',
+      title: '代理账号',
     },
   },
   {
@@ -32,7 +32,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:file-text',
       order: 102,
-      title: '操作日志',
+      title: '日志记录',
     },
   },
 ];

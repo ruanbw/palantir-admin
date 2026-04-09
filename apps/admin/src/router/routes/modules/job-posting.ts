@@ -8,7 +8,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:briefcase',
       order: 2,
-      title: '岗位发布',
+      title: '招聘管理',
     },
   },
 ];

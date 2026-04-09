@@ -8,7 +8,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:users',
       order: 0,
-      title: '会员列表',
+      title: '会员管理',
     },
   },
 ];

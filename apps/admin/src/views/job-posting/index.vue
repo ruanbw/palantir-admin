@@ -37,8 +37,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             current: page.currentPage,
             size: page.pageSize,
             title: formValues?.title,
-            status: formValues?.status,
-            department: formValues?.department,
           });
           return { items: res.records, total: res.total };
         },
@@ -88,7 +86,7 @@ function onCreate() {
 <template>
   <Page auto-content-height>
     <FormDrawer @success="gridApi.query" />
-    <Grid table-title="岗位发布（加入我们）">
+    <Grid table-title="岗位管理">
       <template #toolbar-tools>
         <Button type="primary" @click="onCreate">
           <Plus class="size-5" />

@@ -9,7 +9,7 @@ const routes: RouteRecordRaw[] = [
       authority: ['system'],
       icon: 'lucide:network',
       order: 3,
-      title: '网络地址',
+      title: '地址更新',
     },
   },
 ];

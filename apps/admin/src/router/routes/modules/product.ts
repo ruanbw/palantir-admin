@@ -8,7 +8,7 @@ const routes: RouteRecordRaw[] = [
     meta: {
       icon: 'lucide:shopping-bag',
       order: 0,
-      title: '商品列表',
+      title: '商品管理',
     },
   },
 ];
