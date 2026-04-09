@@ -466,3 +466,12 @@ export async function getMemberRelationsApi(
     `/members/${memberId}/relations`,
   );
 }
+
+/**
+ * 后台重置会员任务进度
+ */
+export async function resetMemberTaskProgressApi(
+  memberId: number | string,
+): Promise<void> {
+  return requestClient.post<void>(`/members/${memberId}/task-progress/reset`);
+}

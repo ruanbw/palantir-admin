@@ -40,6 +40,7 @@ import {
   getMemberRelationsApi,
   getVipLevelOptions,
   giftMemberBalanceApi,
+  resetMemberTaskProgressApi,
   setMemberChainApi,
   setMemberRechargeAddressApi,
   setMemberWithdrawAddressApi,
@@ -635,9 +636,23 @@ function onActionClick({
       onEditMember(row);
       break;
     }
-    case 'forbidTask':
-    case 'resetTask': {
+    case 'forbidTask': {
       message.info('功能待实现');
+      break;
+    }
+    case 'resetTask': {
+      if (row.id) {
+        const name = row.username ?? `#${row.id}`;
+        modal.confirm({
+          title: '重置任务进度',
+          content: `确定重置会员「${name}」的任务进度吗？重置后当前周期已完成任务数将清零。`,
+          onOk: async () => {
+            await resetMemberTaskProgressApi(row.id!);
+            message.success('重置成功');
+            gridApi.query();
+          },
+        });
+      }
       break;
     }
     case 'giftBalance': {
