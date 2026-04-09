@@ -25,6 +25,7 @@ import {
   Tag,
 } from 'ant-design-vue';
 import dayjs from 'dayjs';
+import { formatDateTime } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -37,7 +38,6 @@ import {
   getMemberApi,
   getMemberListApi,
   getMemberRelationsApi,
-  getUserOptionsApi,
   getVipLevelOptions,
   giftMemberBalanceApi,
   setMemberChainApi,
@@ -72,21 +72,6 @@ function asOptionalNumber(value: unknown): number | undefined {
   if (value === '' || value === undefined || value === null) return undefined;
   const num = Number(value);
   return Number.isFinite(num) ? num : undefined;
-}
-
-function mergeAgentUserSelectOptions(
-  base: BasicOption[],
-  agentUserId?: null | number,
-  agentUsername?: null | string,
-): BasicOption[] {
-  if (agentUserId === null || agentUserId === undefined) return base;
-  const idStr = String(agentUserId);
-  if (base.some((o) => o.value === idStr)) return base;
-  const label =
-    typeof agentUsername === 'string' && agentUsername.trim()
-      ? agentUsername.trim()
-      : `用户#${idStr}`;
-  return [...base, { label, value: idStr }];
 }
 
 const detailData = ref<MemberApi.MemberDetailVo | null>(null);
@@ -913,17 +898,22 @@ const createSchema: VbenFormSchema[] = [
     rules: 'required',
   },
   {
-    component: 'Select',
+    component: 'Input',
     componentProps: {
-      placeholder: '请选择归属代理（可选）',
-      allowClear: true,
-      options: [],
-      loading: false,
-      showSearch: true,
-      optionFilterProp: 'label',
+      placeholder: '请输入归属代理账号（可选，默认admin）',
+      clearable: true,
     },
-    fieldName: 'agentUserId',
+    fieldName: 'agentUsername',
     label: '归属代理',
+  },
+  {
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入邀请人会员账号（可选）',
+      clearable: true,
+    },
+    fieldName: 'inviterMemberUsername',
+    label: '邀请人',
   },
   {
     component: 'Select',
@@ -996,16 +986,12 @@ const updateSchema: VbenFormSchema[] = [
     rules: 'required',
   },
   {
-    component: 'Select',
+    component: 'Input',
     componentProps: {
-      placeholder: '请选择归属代理（可选）',
-      allowClear: true,
-      options: [],
-      loading: false,
-      showSearch: true,
-      optionFilterProp: 'label',
+      placeholder: '请输入归属代理账号（可选）',
+      clearable: true,
     },
-    fieldName: 'agentUserId',
+    fieldName: 'agentUsername',
     label: '归属代理',
   },
   {
@@ -1031,9 +1017,6 @@ const [UpdateForm, UpdateFormApi] = useVbenForm({
 const vipLevelOptions = ref<BasicOption[]>([]);
 const vipLevelLoading = ref(false);
 
-const agentUserOptions = ref<BasicOption[]>([]);
-const agentUserLoading = ref(false);
-
 function fetchVipLevelOptions() {
   vipLevelLoading.value = true;
   try {
@@ -1047,38 +1030,14 @@ function fetchVipLevelOptions() {
   }
 }
 
-async function fetchAgentUserOptions() {
-  agentUserLoading.value = true;
-  try {
-    const list = await getUserOptionsApi();
-    agentUserOptions.value = list.map((item) => ({
-      label: item.label,
-      value: String(item.value),
-    }));
-  } finally {
-    agentUserLoading.value = false;
-  }
-}
-
 const [CreateDrawer, createDrawerApi] = useVbenDrawer({
   showCancelButton: false,
   showConfirmButton: false,
   onOpened: async () => {
     await CreateFormApi.resetForm();
-    await Promise.all([fetchVipLevelOptions(), fetchAgentUserOptions()]);
+    await fetchVipLevelOptions();
 
     CreateFormApi.updateSchema([
-      {
-        fieldName: 'agentUserId',
-        componentProps: {
-          options: agentUserOptions.value,
-          placeholder: '请选择归属代理（可选）',
-          allowClear: true,
-          loading: agentUserLoading.value,
-          showSearch: true,
-          optionFilterProp: 'label',
-        },
-      },
       {
         fieldName: 'vipLevel',
         componentProps: {
@@ -1101,26 +1060,9 @@ const [UpdateDrawer, updateDrawerApi] = useVbenDrawer({
     if (!row?.id) return;
 
     const res = await getMemberApi(row.id);
-    await Promise.all([fetchVipLevelOptions(), fetchAgentUserOptions()]);
-
-    const agentOptions = mergeAgentUserSelectOptions(
-      agentUserOptions.value,
-      res.agentUserId,
-      res.agentUsername,
-    );
+    await fetchVipLevelOptions();
 
     UpdateFormApi.updateSchema([
-      {
-        fieldName: 'agentUserId',
-        componentProps: {
-          options: agentOptions,
-          placeholder: '请选择归属代理（可选）',
-          allowClear: true,
-          loading: agentUserLoading.value,
-          showSearch: true,
-          optionFilterProp: 'label',
-        },
-      },
       {
         fieldName: 'vipLevel',
         componentProps: {
@@ -1138,10 +1080,7 @@ const [UpdateDrawer, updateDrawerApi] = useVbenDrawer({
       password: '',
       tradePassword: '',
       accountKind: res.accountKind === 'test' ? 'test' : 'formal',
-      agentUserId:
-        res.agentUserId === null || res.agentUserId === undefined
-          ? undefined
-          : String(res.agentUserId),
+      agentUsername: res.agentUsername ?? undefined,
       vipLevel:
         res.vipLevel === null || res.vipLevel === undefined
           ? undefined
@@ -1169,9 +1108,9 @@ async function onCreate(values: Record<string, any>) {
     password: trimString(values.password) as string,
     tradePassword: trimString(values.tradePassword),
     mobile: trimString(values.mobile),
-    inviterAgentCode: trimString(values.inviterAgentCode),
+    inviterMemberUsername: trimString(values.inviterMemberUsername),
     vipLevel: asOptionalNumber(values.vipLevel),
-    agentUserId: asOptionalNumber(values.agentUserId),
+    agentUsername: trimString(values.agentUsername),
     accountKind: trimString(values.accountKind),
   };
 
@@ -1190,7 +1129,7 @@ async function onUpdate(values: Record<string, any>) {
     password: password || undefined,
     tradePassword: tradePassword || undefined,
     vipLevel: asOptionalNumber(values.vipLevel),
-    agentUserId: asOptionalNumber(values.agentUserId),
+    agentUsername: trimString(values.agentUsername),
     accountKind: trimString(values.accountKind),
   };
 
@@ -1263,7 +1202,7 @@ async function onUpdate(values: Record<string, any>) {
       <template #amount_info="{ row }">
         <div class="member-kv-cell space-y-1 text-left text-xs/5">
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">可用</span>
+            <span class="w-16 shrink-0 text-gray-500">可用余额</span>
             <span class="min-w-0 break-all">
               {{ row.availableBalance }}
             </span>
@@ -1836,7 +1775,7 @@ async function onUpdate(values: Record<string, any>) {
     </DetailModal>
 
     <!-- 上下级关系弹窗 -->
-    <RelationsModal class="w-[1000px]">
+    <RelationsModal class="w-[600px]">
       <div class="p-4">
         <div v-if="relationsLoading" class="flex justify-center py-8">
           <span class="text-gray-500">加载中...</span>
@@ -1849,19 +1788,15 @@ async function onUpdate(values: Record<string, any>) {
             <tr class="bg-gray-50">
               <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">关系</th>
               <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">用户名</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">手机号</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">状态</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">账号类型</th>
+              <th class="border border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-600">余额</th>
+              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">创建时间</th>
               <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">归属代理</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">上级</th>
-              <th class="border border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-600">下级数</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="item in relationsList"
-              :key="item.id"
-              :class="{ 'bg-green-50': item.relationType === 'self' }"
+              :key="item.username"
             >
               <td class="border border-gray-200 px-3 py-2 text-sm">
                 <Tag :color="getRelationTypeColor(item.relationType)">
@@ -1871,31 +1806,14 @@ async function onUpdate(values: Record<string, any>) {
               <td class="border border-gray-200 px-3 py-2 text-sm font-medium">
                 {{ item.username }}
               </td>
+              <td class="border border-gray-200 px-3 py-2 text-right text-sm">
+                {{ item.availableBalance ?? '0.00' }}
+              </td>
               <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
-                {{ item.mobile ?? '-' }}
-              </td>
-              <td class="border border-gray-200 px-3 py-2 text-sm">
-                <Tag :color="item.status === 'normal' ? 'success' : 'warning'">
-                  {{ formatMemberStatus(item.status) }}
-                </Tag>
-              </td>
-              <td class="border border-gray-200 px-3 py-2 text-sm">
-                {{ formatAccountKind(item.accountKind) }}
+                {{ item.createAt ? formatDateTime(item.createAt) : '-' }}
               </td>
               <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
                 {{ item.agentUsername ?? '-' }}
-              </td>
-              <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
-                {{ item.parentMemberUsername ?? '-' }}
-              </td>
-              <td class="border border-gray-200 px-3 py-2 text-right text-sm">
-                <span
-                  v-if="item.directChildrenCount && item.directChildrenCount > 0"
-                  class="font-medium text-blue-600"
-                >
-                  {{ item.directChildrenCount }}
-                </span>
-                <span v-else class="text-gray-400">0</span>
               </td>
             </tr>
           </tbody>
@@ -1905,10 +1823,6 @@ async function onUpdate(values: Record<string, any>) {
             <span class="flex items-center gap-1">
               <span class="inline-block h-3 w-3 rounded-full bg-blue-500"></span>
               上级
-            </span>
-            <span class="flex items-center gap-1">
-              <span class="inline-block h-3 w-3 rounded-full bg-green-500"></span>
-              自己
             </span>
             <span class="flex items-center gap-1">
               <span class="inline-block h-3 w-3 rounded-full bg-orange-500"></span>

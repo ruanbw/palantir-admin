@@ -169,10 +169,11 @@ export namespace MemberApi {
     /** 交易密码（可选；不传则不设置） */
     tradePassword?: string;
     mobile?: string;
-    inviterAgentCode?: string;
+    /** 邀请人会员账号（上级会员username，可选） */
+    inviterMemberUsername?: string;
     vipLevel?: number;
-    /** 归属代理（系统用户 ID，可选，对应后端 agentUserId / agent_user_id） */
-    agentUserId?: number;
+    /** 归属代理账号（t_user.username，可选；不传则默认为admin） */
+    agentUsername?: string;
     /** 账号类型（test 测试 / formal 正式）；不传则后端默认为正式 */
     accountKind?: string;
   }
@@ -185,11 +186,10 @@ export namespace MemberApi {
     password?: string;
     /** 交易密码（可选；不传/空则不重置） */
     tradePassword?: string;
-    clearInviter?: boolean;
     vipLevel?: number;
-    /** 归属代理（系统用户 ID，可选；不传则后端不修改该字段） */
-    agentUserId?: number;
-    /** 账号类型（test 测试 / formal 正式）；传入则更新 */
+    /** 归属代理账号（t_user.username）；传入则更新，不传则不改 */
+    agentUsername?: string;
+    /** 账号类型（test 测试 / formal 正式）；传入则更新，不传则不改 */
     accountKind?: string;
   }
 
