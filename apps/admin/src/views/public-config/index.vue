@@ -202,7 +202,7 @@ function applyServerToForm(data: Record<string, unknown>) {
   form.minWork = toLong(data.minWork);
   form.minWithdrawAmount = toLong(data.minWithdrawAmount);
   form.parentRebatePercent = toFiniteNumber(data.parentRebatePercent);
-  form.registerGift = toLong(data.registerGift);
+  form.registerGift = toFiniteNumber(data.registerGift);
   form.registerGuide = toHtml(data.registerGuide);
   form.productLowWeightPercent = toFiniteNumber(data.productLowWeightPercent);
   form.productHighPercent = toFiniteNumber(data.productHighPercent);
@@ -266,7 +266,7 @@ async function save() {
     payload.minWork = toLong(form.minWork);
     payload.minWithdrawAmount = toLong(form.minWithdrawAmount);
     payload.parentRebatePercent = toFiniteNumber(form.parentRebatePercent);
-    payload.registerGift = toLong(form.registerGift);
+    payload.registerGift = toFiniteNumber(form.registerGift);
     payload.registerGuide = htmlOrNull(form.registerGuide);
     payload.productLowWeightPercent = toFiniteNumber(form.productLowWeightPercent);
     payload.productHighPercent = toFiniteNumber(form.productHighPercent);
@@ -430,7 +430,7 @@ onMounted(() => {
             </div>
             <div class="pc-flat-cell">
               <span class="pc-flat-label">注册赠送</span>
-              <InputNumber v-model:value="form.registerGift" :min="0" class="pc-flat-input" />
+              <InputNumber v-model:value="form.registerGift" :min="0" :step="0.01" class="pc-flat-input" />
             </div>
           </div>
 
