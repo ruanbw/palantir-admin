@@ -201,7 +201,7 @@ onMounted(async () => {
 
       <template #apply_info="{ row }">
         <div
-          class="flex flex-col gap-0.5 text-sm/6 whitespace-normal text-red-600"
+          class="flex flex-col items-start gap-0.5 text-sm/6 whitespace-normal text-red-600"
         >
           <div>网络 {{ row.applyNetwork }}</div>
           <div>币种 {{ row.applyCurrency }}</div>

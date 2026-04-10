@@ -82,10 +82,6 @@ export function useColumns(
             text: '充值地址',
           },
           {
-            code: 'setWithdrawAddress',
-            text: '提现地址',
-          },
-          {
             code: 'toggleLoginAllowed',
             text: (row: MemberApi.MemberPageVo) =>
               row.status === 'normal' ? '禁止登录' : '允许登录',
@@ -109,7 +105,7 @@ export function useColumns(
           },
           {
             code: 'checkIn',
-            text: '签到',
+            text: '日常签到',
           },
           {
             code: 'resetTask',
@@ -121,7 +117,7 @@ export function useColumns(
           },
           {
             code: 'detail',
-            text: '详情',
+            text: '个人资料',
           },
           {
             code: 'relations',

@@ -43,7 +43,6 @@ import {
   resetMemberTaskProgressApi,
   setMemberChainApi,
   setMemberRechargeAddressApi,
-  setMemberWithdrawAddressApi,
   startWithdrawGrabShiftApi,
   toggleMemberLoginAllowedApi,
   toggleMemberWithdrawForbiddenApi,
@@ -111,12 +110,6 @@ const rechargeUsername = ref('');
 const rechargeNetwork = ref('');
 const rechargeAddress = ref('');
 
-const withdrawMemberId = ref<null | number>(null);
-const withdrawUsername = ref('');
-const withdrawNetwork = ref('');
-const withdrawCurrency = ref('');
-const withdrawAddress = ref('');
-
 const checkInMemberId = ref<null | number>(null);
 const checkInUsername = ref('');
 const checkInDate = ref<dayjs.Dayjs | undefined>(dayjs());
@@ -140,33 +133,18 @@ const rechargeAddressSelectOptions = computed(() =>
   buildAddressSelectOptions(rechargeNetwork.value, rechargeAddress.value),
 );
 
+function buildWithdrawCurrencyOptions(currentValue?: string): { label: string; value: string }[] {
+  const base = WITHDRAW_CURRENCY_OPTIONS.map((o) => ({ ...o }));
+  const cur = currentValue?.trim();
+  if (cur && !base.some((o) => o.value === cur)) {
+    base.unshift({ label: `当前币种：${cur}`, value: cur });
+  }
+  return base;
+}
+
 watch(rechargeNetwork, (newNet, oldNet) => {
   if (oldNet === '' || oldNet === newNet) return;
   rechargeAddress.value = '';
-});
-
-const withdrawNetworkSelectOptions = computed(() =>
-  buildNetworkSelectOptions(withdrawNetwork.value),
-);
-
-const withdrawAddressSelectOptions = computed(() =>
-  buildAddressSelectOptions(withdrawNetwork.value, withdrawAddress.value),
-);
-
-const withdrawCurrencySelectOptions = computed(
-  (): { label: string; value: string }[] => {
-    const base = WITHDRAW_CURRENCY_OPTIONS.map((o) => ({ ...o }));
-    const cur = withdrawCurrency.value?.trim();
-    if (cur && !base.some((o) => o.value === cur)) {
-      base.unshift({ label: `当前币种：${cur}`, value: cur });
-    }
-    return base;
-  },
-);
-
-watch(withdrawNetwork, (newNet, oldNet) => {
-  if (oldNet === '' || oldNet === newNet) return;
-  withdrawAddress.value = '';
 });
 
 function disabledFutureDate(current?: dayjs.Dayjs) {
@@ -332,49 +310,6 @@ const [RechargeAddressModal, rechargeAddressModalApi] = useVbenModal({
       rechargeUsername.value = '';
       rechargeNetwork.value = '';
       rechargeAddress.value = '';
-    }
-  },
-});
-
-const [WithdrawAddressModal, withdrawAddressModalApi] = useVbenModal({
-  title: '设置提现地址',
-  showConfirmButton: true,
-  showCancelButton: true,
-  confirmText: '保存',
-  cancelText: '取消',
-  async onConfirm() {
-    const id = withdrawMemberId.value;
-    const wn = trimString(withdrawNetwork.value);
-    const wc = trimString(withdrawCurrency.value);
-    const wa = trimString(withdrawAddress.value);
-    if (id === null || !wn || !wc || !wa) {
-      message.warning('请填写提现网络、提现币种与提现地址');
-      return;
-    }
-    withdrawAddressModalApi.lock();
-    try {
-      const updated = await setMemberWithdrawAddressApi(id, {
-        withdrawNetwork: wn,
-        withdrawCurrency: wc,
-        withdrawAddress: wa,
-      });
-      message.success('保存成功');
-      withdrawAddressModalApi.close();
-      if (detailData.value?.id === id) {
-        detailData.value = updated;
-      }
-      await GridApi.reload();
-    } finally {
-      withdrawAddressModalApi.unlock();
-    }
-  },
-  onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      withdrawMemberId.value = null;
-      withdrawUsername.value = '';
-      withdrawNetwork.value = '';
-      withdrawCurrency.value = '';
-      withdrawAddress.value = '';
     }
   },
 });
@@ -566,18 +501,6 @@ async function openRechargeAddressEditor(row: MemberApi.MemberPageVo) {
   rechargeAddressModalApi.open();
 }
 
-async function openWithdrawAddressEditor(row: MemberApi.MemberPageVo) {
-  if (!row.id) return;
-  await ensureNetworkAddressCatalog();
-  const d = await getMemberApi(row.id);
-  withdrawMemberId.value = row.id;
-  withdrawUsername.value = d.username ?? row.username ?? '';
-  withdrawNetwork.value = d.withdrawNetwork?.trim() ?? '';
-  withdrawCurrency.value = d.withdrawCurrency?.trim() ?? '';
-  withdrawAddress.value = d.withdrawAddress?.trim() ?? '';
-  withdrawAddressModalApi.open();
-}
-
 function openComboCountModal(row: MemberApi.MemberPageVo) {
   if (!row.id) return;
   comboMemberId.value = row.id;
@@ -643,13 +566,13 @@ function onActionClick({
     case 'resetTask': {
       if (row.id) {
         const name = row.username ?? `#${row.id}`;
-        modal.confirm({
+        Modal.confirm({
           title: '重置任务进度',
           content: `确定重置会员「${name}」的任务进度吗？重置后当前周期已完成任务数将清零。`,
           onOk: async () => {
             await resetMemberTaskProgressApi(row.id!);
             message.success('重置成功');
-            gridApi.query();
+            GridApi.query();
           },
         });
       }
@@ -688,10 +611,6 @@ function onActionClick({
     }
     case 'setRechargeAddress': {
       void openRechargeAddressEditor(row);
-      break;
-    }
-    case 'setWithdrawAddress': {
-      void openWithdrawAddressEditor(row);
       break;
     }
     case 'toggleLoginAllowed': {
@@ -1020,6 +939,44 @@ const updateSchema: VbenFormSchema[] = [
     fieldName: 'vipLevel',
     label: 'VIP等级',
   },
+  {
+    component: 'InputNumber',
+    componentProps: {
+      placeholder: '请输入信誉值（0-100）',
+      min: 0,
+      max: 100,
+      clearable: true,
+    },
+    fieldName: 'reputation',
+    label: '信誉值',
+  },
+  {
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入提现网络',
+      clearable: true,
+    },
+    fieldName: 'withdrawNetwork',
+    label: '提现网络',
+  },
+  {
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入提现币种',
+      clearable: true,
+    },
+    fieldName: 'withdrawCurrency',
+    label: '提现币种',
+  },
+  {
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入提现地址',
+      clearable: true,
+    },
+    fieldName: 'withdrawAddress',
+    label: '提现地址',
+  },
 ];
 
 const [UpdateForm, UpdateFormApi] = useVbenForm({
@@ -1102,6 +1059,10 @@ const [UpdateDrawer, updateDrawerApi] = useVbenDrawer({
           : String(res.vipLevel),
       availableBalance: res.availableBalance ?? undefined,
       frozenAmount: res.frozenAmount ?? undefined,
+      reputation: res.reputation ?? undefined,
+      withdrawNetwork: res.withdrawNetwork ?? undefined,
+      withdrawCurrency: res.withdrawCurrency ?? undefined,
+      withdrawAddress: res.withdrawAddress ?? undefined,
     });
   },
 });
@@ -1146,6 +1107,13 @@ async function onUpdate(values: Record<string, any>) {
     vipLevel: asOptionalNumber(values.vipLevel),
     agentUsername: trimString(values.agentUsername),
     accountKind: trimString(values.accountKind),
+    reputation:
+      values.reputation !== undefined && values.reputation !== null
+        ? Number(values.reputation)
+        : undefined,
+    withdrawNetwork: trimString(values.withdrawNetwork) || undefined,
+    withdrawCurrency: trimString(values.withdrawCurrency) || undefined,
+    withdrawAddress: trimString(values.withdrawAddress) || undefined,
   };
 
   await updateMemberApi(payload);
@@ -1453,51 +1421,6 @@ async function onUpdate(values: Record<string, any>) {
         </div>
       </div>
     </RechargeAddressModal>
-
-    <WithdrawAddressModal class="w-[520px]">
-      <div class="space-y-3 py-1">
-        <div class="text-sm">
-          <span class="text-gray-500">会员：</span>
-          <span>{{ withdrawUsername }}</span>
-        </div>
-        <div>
-          <div class="mb-1 text-sm text-gray-600">提现网络</div>
-          <Select
-            v-model:value="withdrawNetwork"
-            class="w-full"
-            placeholder="请先选择网络"
-            :options="withdrawNetworkSelectOptions"
-            allow-clear
-            show-search
-            :filter-option="filterAntSelectOption"
-          />
-        </div>
-        <div>
-          <div class="mb-1 text-sm text-gray-600">提现币种</div>
-          <Select
-            v-model:value="withdrawCurrency"
-            class="w-full"
-            placeholder="请选择币种"
-            :options="withdrawCurrencySelectOptions"
-            allow-clear
-            show-search
-            :filter-option="filterAntSelectOption"
-          />
-        </div>
-        <div>
-          <div class="mb-1 text-sm text-gray-600">提现地址</div>
-          <Select
-            v-model:value="withdrawAddress"
-            class="w-full"
-            placeholder="请选择地址"
-            :options="withdrawAddressSelectOptions"
-            allow-clear
-            show-search
-            :filter-option="filterAntSelectOption"
-          />
-        </div>
-      </div>
-    </WithdrawAddressModal>
 
     <!-- 连单设置弹窗 -->
     <ChainModal class="w-[640px]">

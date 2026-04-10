@@ -125,10 +125,10 @@ const form = reactive<Record<string, any>>({
   lv2PurchaseRequired: 0,
   lv3PurchaseRequired: 0,
   lv4PurchaseRequired: 0,
-  lv1TaskMax: 0,
-  lv2TaskMax: 0,
-  lv3TaskMax: 0,
-  lv4TaskMax: 0,
+  lv1MaxWithdrawAmount: 0,
+  lv2MaxWithdrawAmount: 0,
+  lv3MaxWithdrawAmount: 0,
+  lv4MaxWithdrawAmount: 0,
   lv1SpecialTask: 0,
   lv2SpecialTask: 0,
   lv3SpecialTask: 0,
@@ -147,10 +147,10 @@ const form = reactive<Record<string, any>>({
   s2PurchaseRequired: 0,
   s3PurchaseRequired: 0,
   s4PurchaseRequired: 0,
-  s1TaskMax: 0,
-  s2TaskMax: 0,
-  s3TaskMax: 0,
-  s4TaskMax: 0,
+  s1MaxWithdrawAmount: 0,
+  s2MaxWithdrawAmount: 0,
+  s3MaxWithdrawAmount: 0,
+  s4MaxWithdrawAmount: 0,
   s1SpecialTask: 0,
   s2SpecialTask: 0,
   s3SpecialTask: 0,
@@ -187,7 +187,7 @@ function applyServerToForm(data: Record<string, unknown>) {
     form[`lv${n}Task`] = toLong(data[`lv${n}Task`]);
     form[`lv${n}CommissionPercent`] = toFiniteNumber(data[`lv${n}CommissionPercent`]);
     form[`lv${n}PurchaseRequired`] = toLong(data[`lv${n}PurchaseRequired`]);
-    form[`lv${n}TaskMax`] = toLong(data[`lv${n}TaskMax`]);
+    form[`lv${n}MaxWithdrawAmount`] = toLong(data[`lv${n}MaxWithdrawAmount`]);
     form[`lv${n}SpecialTask`] = toLong(data[`lv${n}SpecialTask`]);
   }
 
@@ -195,7 +195,7 @@ function applyServerToForm(data: Record<string, unknown>) {
     form[`s${n}Task`] = toLong(data[`s${n}Task`]);
     form[`s${n}CommissionPercent`] = toFiniteNumber(data[`s${n}CommissionPercent`]);
     form[`s${n}PurchaseRequired`] = toLong(data[`s${n}PurchaseRequired`]);
-    form[`s${n}TaskMax`] = toLong(data[`s${n}TaskMax`]);
+    form[`s${n}MaxWithdrawAmount`] = toLong(data[`s${n}MaxWithdrawAmount`]);
     form[`s${n}SpecialTask`] = toLong(data[`s${n}SpecialTask`]);
   }
 
@@ -251,7 +251,7 @@ async function save() {
       payload[`lv${n}Task`] = toLong(form[`lv${n}Task`]);
       payload[`lv${n}CommissionPercent`] = toFiniteNumber(form[`lv${n}CommissionPercent`]);
       payload[`lv${n}PurchaseRequired`] = toLong(form[`lv${n}PurchaseRequired`]);
-      payload[`lv${n}TaskMax`] = toLong(form[`lv${n}TaskMax`]);
+      payload[`lv${n}MaxWithdrawAmount`] = toLong(form[`lv${n}MaxWithdrawAmount`]);
       payload[`lv${n}SpecialTask`] = toLong(form[`lv${n}SpecialTask`]);
     }
 
@@ -259,7 +259,7 @@ async function save() {
       payload[`s${n}Task`] = toLong(form[`s${n}Task`]);
       payload[`s${n}CommissionPercent`] = toFiniteNumber(form[`s${n}CommissionPercent`]);
       payload[`s${n}PurchaseRequired`] = toLong(form[`s${n}PurchaseRequired`]);
-      payload[`s${n}TaskMax`] = toLong(form[`s${n}TaskMax`]);
+      payload[`s${n}MaxWithdrawAmount`] = toLong(form[`s${n}MaxWithdrawAmount`]);
       payload[`s${n}SpecialTask`] = toLong(form[`s${n}SpecialTask`]);
     }
 
@@ -376,15 +376,15 @@ onMounted(() => {
 
             <template v-for="n in lvLevels" :key="`lv-max-${n}`">
               <div class="pc-flat-cell">
-                <span class="pc-flat-label">{{ `lv${n}最高取款` }}</span>
-                <InputNumber v-model:value="form[`lv${n}TaskMax`]" :min="0" class="pc-flat-input" />
+                <span class="pc-flat-label">{{ `lv${n}最大提现金额` }}</span>
+                <InputNumber v-model:value="form[`lv${n}MaxWithdrawAmount`]" :min="0" class="pc-flat-input" />
               </div>
             </template>
 
             <template v-for="n in sLevels" :key="`s-max-${n}`">
               <div class="pc-flat-cell">
-                <span class="pc-flat-label">{{ `s${n}最高取款` }}</span>
-                <InputNumber v-model:value="form[`s${n}TaskMax`]" :min="0" class="pc-flat-input" />
+                <span class="pc-flat-label">{{ `s${n}最大提现金额` }}</span>
+                <InputNumber v-model:value="form[`s${n}MaxWithdrawAmount`]" :min="0" class="pc-flat-input" />
               </div>
             </template>
 
@@ -454,7 +454,7 @@ onMounted(() => {
             </Col>
 
             <Col :xs="24" :md="12" :lg="6">
-              <Form.Item label="商品低比重">
+              <Form.Item label="商品低百分百">
                 <InputNumber
                   v-model:value="form.productLowWeightPercent"
                   :min="0"

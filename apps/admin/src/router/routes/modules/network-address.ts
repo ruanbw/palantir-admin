@@ -9,10 +9,9 @@ const routes: RouteRecordRaw[] = [
       authority: ['system'],
       icon: 'lucide:network',
       order: 3,
-      title: '地址更新',
+      title: '网络地址',
     },
   },
 ];
 
 export default routes;
-

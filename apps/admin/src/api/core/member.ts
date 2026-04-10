@@ -191,6 +191,14 @@ export namespace MemberApi {
     agentUsername?: string;
     /** 账号类型（test 测试 / formal 正式）；传入则更新，不传则不改 */
     accountKind?: string;
+    /** 信誉值（0-100，默认100）；传入则更新，不传则不改 */
+    reputation?: number;
+    /** 提现网络（传空或null表示清空） */
+    withdrawNetwork?: string;
+    /** 提现币种（传空或null表示清空） */
+    withdrawCurrency?: string;
+    /** 提现地址（传空或null表示清空） */
+    withdrawAddress?: string;
   }
 
   /** 后台加扣款：正数充值，负数扣款 */
@@ -207,13 +215,6 @@ export namespace MemberApi {
   export interface SetRechargeAddressParams {
     rechargeNetwork: string;
     rechargeAddress: string;
-  }
-
-  /** 后台设置会员提现地址 */
-  export interface SetWithdrawAddressParams {
-    withdrawNetwork: string;
-    withdrawCurrency: string;
-    withdrawAddress: string;
   }
 
   /** VIP等级下拉选项 VO（label/value） */
@@ -390,19 +391,6 @@ export async function setMemberRechargeAddressApi(
 ): Promise<MemberApi.MemberDetailVo> {
   return requestClient.post<MemberApi.MemberDetailVo>(
     `/members/${memberId}/recharge-address`,
-    data,
-  );
-}
-
-/**
- * 后台设置会员提现网络、币种与地址
- */
-export async function setMemberWithdrawAddressApi(
-  memberId: number | string,
-  data: MemberApi.SetWithdrawAddressParams,
-): Promise<MemberApi.MemberDetailVo> {
-  return requestClient.post<MemberApi.MemberDetailVo>(
-    `/members/${memberId}/withdraw-address`,
     data,
   );
 }

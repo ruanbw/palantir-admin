@@ -225,7 +225,7 @@ const [Grid, gridApi] =
       </template>
 
       <template #withdraw_info="{ row }">
-        <div class="flex flex-col gap-0.5 text-sm text-red-600">
+        <div class="flex flex-col gap-0.5 text-left text-sm text-red-600">
           <div>提现网络 {{ row.withdrawNetwork }}</div>
           <div>提现币种 {{ row.withdrawCurrency }}</div>
           <div class="break-all">提现地址 {{ row.withdrawAddress }}</div>
