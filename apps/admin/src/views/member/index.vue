@@ -46,6 +46,7 @@ import {
   startWithdrawGrabShiftApi,
   toggleMemberLoginAllowedApi,
   toggleMemberWithdrawForbiddenApi,
+  toggleMemberTaskForbiddenApi,
   updateMemberApi,
   updateMemberComboCountApi,
 } from '#/api';
@@ -560,7 +561,25 @@ function onActionClick({
       break;
     }
     case 'forbidTask': {
-      message.info('功能待实现');
+      if (row.id) {
+        const name = row.username ?? `#${row.id}`;
+        const forbidden = row.taskForbidden;
+        const actionLabel = forbidden ? '允许任务' : '禁止任务';
+        const nextHint = forbidden
+          ? '确认后将允许该会员创建优化。'
+          : '确认后将禁止该会员创建优化。';
+        Modal.confirm({
+          title: actionLabel,
+          content: `确定对会员「${name}」执行「${actionLabel}」？${nextHint}`,
+          okText: '确定',
+          cancelText: '取消',
+          async onOk() {
+            await toggleMemberTaskForbiddenApi(row.id!);
+            message.success('操作成功');
+            await GridApi.reload();
+          },
+        });
+      }
       break;
     }
     case 'resetTask': {

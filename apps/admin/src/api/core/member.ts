@@ -43,6 +43,8 @@ export namespace MemberApi {
     status?: null | string;
     /** 是否禁止会员主动提现 */
     withdrawForbidden?: null | boolean;
+    /** 是否禁止会员任务（创建优化） */
+    taskForbidden?: null | boolean;
     /** 账号类型（test 测试 / formal 正式） */
     accountKind?: null | string;
     /** 本人推广码 */
@@ -100,6 +102,8 @@ export namespace MemberApi {
     status?: null | string;
     /** 是否禁止会员主动提现 */
     withdrawForbidden?: null | boolean;
+    /** 是否禁止会员任务（创建优化） */
+    taskForbidden?: null | boolean;
     /** 账号类型（test 测试 / formal 正式） */
     accountKind?: null | string;
     /** 充值网络 */
@@ -462,4 +466,15 @@ export async function resetMemberTaskProgressApi(
   memberId: number | string,
 ): Promise<void> {
   return requestClient.post<void>(`/members/${memberId}/task-progress/reset`);
+}
+
+/**
+ * 切换禁止任务
+ */
+export async function toggleMemberTaskForbiddenApi(
+  memberId: number | string,
+): Promise<MemberApi.MemberDetailVo> {
+  return requestClient.post<MemberApi.MemberDetailVo>(
+    `/members/${memberId}/task-forbidden/toggle`,
+  );
 }

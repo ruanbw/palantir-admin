@@ -113,7 +113,9 @@ export function useColumns(
           },
           {
             code: 'forbidTask',
-            text: '禁止任务',
+            text: (row: MemberApi.MemberPageVo) =>
+              row.taskForbidden ? '允许任务' : '禁止任务',
+            show: hasPermission(['member:task:toggle']),
           },
           {
             code: 'detail',
