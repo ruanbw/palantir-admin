@@ -11,8 +11,9 @@ import type { MemberApi } from '#/api/core/member';
 
 import { computed, ref, watch } from 'vue';
 
-import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { useAccess } from '@vben/access';
+import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import {
   Button,
@@ -25,7 +26,6 @@ import {
   Tag,
 } from 'ant-design-vue';
 import dayjs from 'dayjs';
-import { formatDateTime } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -45,8 +45,8 @@ import {
   setMemberRechargeAddressApi,
   startWithdrawGrabShiftApi,
   toggleMemberLoginAllowedApi,
-  toggleMemberWithdrawForbiddenApi,
   toggleMemberTaskForbiddenApi,
+  toggleMemberWithdrawForbiddenApi,
   updateMemberApi,
   updateMemberComboCountApi,
 } from '#/api';
@@ -132,7 +132,9 @@ const rechargeAddressSelectOptions = computed(() =>
   buildAddressSelectOptions(rechargeNetwork.value, rechargeAddress.value),
 );
 
-function buildWithdrawCurrencyOptions(currentValue?: string): { label: string; value: string }[] {
+function buildWithdrawCurrencyOptions(
+  currentValue?: string,
+): { label: string; value: string }[] {
   const base = WITHDRAW_CURRENCY_OPTIONS.map((o) => ({ ...o }));
   const cur = currentValue?.trim();
   if (cur && !base.some((o) => o.value === cur)) {
@@ -431,30 +433,37 @@ async function openRelationsModal(id: number, username?: string) {
 
 function getRelationTypeColor(type: string): string {
   switch (type) {
-    case 'parent':
-      return 'blue';
-    case 'self':
-      return 'green';
-    case 'child':
+    case 'child': {
       return 'orange';
-    default:
+    }
+    case 'parent': {
+      return 'blue';
+    }
+    case 'self': {
+      return 'green';
+    }
+    default: {
       return 'default';
+    }
   }
 }
 
 function formatRelationType(type: string): string {
   switch (type) {
-    case 'parent':
-      return '上级';
-    case 'self':
-      return '自己';
-    case 'child':
+    case 'child': {
       return '下级';
-    default:
+    }
+    case 'parent': {
+      return '上级';
+    }
+    case 'self': {
+      return '自己';
+    }
+    default: {
       return type;
+    }
   }
 }
-
 
 async function openRechargeAddressEditor(row: MemberApi.MemberPageVo) {
   if (!row.id) return;
@@ -513,10 +522,6 @@ function onActionClick({
       }
       break;
     }
-    case 'relations': {
-      if (row.id) void openRelationsModal(row.id, row.username ?? undefined);
-      break;
-    }
     case 'edit': {
       onEditMember(row);
       break;
@@ -543,6 +548,19 @@ function onActionClick({
       }
       break;
     }
+    case 'giftBalance': {
+      if (row.id) {
+        giftMemberId.value = row.id;
+        giftUsername.value = row.username ?? '';
+        giftAmount.value = undefined;
+        giftModalApi.open();
+      }
+      break;
+    }
+    case 'relations': {
+      if (row.id) void openRelationsModal(row.id, row.username ?? undefined);
+      break;
+    }
     case 'resetTask': {
       if (row.id) {
         const name = row.username ?? `#${row.id}`;
@@ -555,15 +573,6 @@ function onActionClick({
             GridApi.query();
           },
         });
-      }
-      break;
-    }
-    case 'giftBalance': {
-      if (row.id) {
-        giftMemberId.value = row.id;
-        giftUsername.value = row.username ?? '';
-        giftAmount.value = undefined;
-        giftModalApi.open();
       }
       break;
     }
@@ -799,12 +808,14 @@ const createSchema: VbenFormSchema[] = [
     },
     fieldName: 'mobile',
     label: '手机号',
+    rules: 'required',
   },
   {
     component: 'Select',
     componentProps: {
       placeholder: '请选择账号类型',
       options: memberAccountKindOptions,
+      class: 'w-full',
     },
     defaultValue: 'formal',
     fieldName: 'accountKind',
@@ -814,31 +825,11 @@ const createSchema: VbenFormSchema[] = [
   {
     component: 'Input',
     componentProps: {
-      placeholder: '请输入归属代理账号（可选，默认admin）',
-      clearable: true,
-    },
-    fieldName: 'agentUsername',
-    label: '归属代理',
-  },
-  {
-    component: 'Input',
-    componentProps: {
       placeholder: '请输入邀请人会员账号（可选）',
       clearable: true,
     },
     fieldName: 'inviterMemberUsername',
     label: '邀请人',
-  },
-  {
-    component: 'Select',
-    componentProps: {
-      placeholder: '请选择VIP等级',
-      allowClear: true,
-      options: [],
-      loading: false,
-    },
-    fieldName: 'vipLevel',
-    label: 'VIP等级',
   },
 ];
 
@@ -863,15 +854,6 @@ const updateSchema: VbenFormSchema[] = [
   {
     component: 'Input',
     componentProps: {
-      placeholder: '请输入手机号（可选）',
-      clearable: true,
-    },
-    fieldName: 'mobile',
-    label: '手机号',
-  },
-  {
-    component: 'Input',
-    componentProps: {
       placeholder: '留空则不重置密码',
       type: 'password',
       clearable: true,
@@ -890,16 +872,6 @@ const updateSchema: VbenFormSchema[] = [
     label: '交易密码',
   },
   {
-    component: 'Select',
-    componentProps: {
-      placeholder: '请选择账号类型',
-      options: memberAccountKindOptions,
-    },
-    fieldName: 'accountKind',
-    label: '账号类型',
-    rules: 'required',
-  },
-  {
     component: 'Input',
     componentProps: {
       placeholder: '请输入归属代理账号（可选）',
@@ -915,6 +887,7 @@ const updateSchema: VbenFormSchema[] = [
       allowClear: true,
       options: [],
       loading: false,
+      class: 'w-full',
     },
     fieldName: 'vipLevel',
     label: 'VIP等级',
@@ -926,6 +899,7 @@ const updateSchema: VbenFormSchema[] = [
       min: 0,
       max: 100,
       clearable: true,
+      style: 'width: 100%',
     },
     fieldName: 'reputation',
     label: '信誉值',
@@ -987,19 +961,6 @@ const [CreateDrawer, createDrawerApi] = useVbenDrawer({
   showConfirmButton: false,
   onOpened: async () => {
     await CreateFormApi.resetForm();
-    await fetchVipLevelOptions();
-
-    CreateFormApi.updateSchema([
-      {
-        fieldName: 'vipLevel',
-        componentProps: {
-          options: vipLevelOptions.value,
-          placeholder: '请选择VIP等级',
-          allowClear: true,
-          loading: vipLevelLoading.value,
-        },
-      },
-    ]);
   },
 });
 
@@ -1028,10 +989,8 @@ const [UpdateDrawer, updateDrawerApi] = useVbenDrawer({
 
     UpdateFormApi.setValues({
       id: res.id,
-      mobile: res.mobile ?? undefined,
       password: '',
       tradePassword: '',
-      accountKind: res.accountKind === 'test' ? 'test' : 'formal',
       agentUsername: res.agentUsername ?? undefined,
       vipLevel:
         res.vipLevel === null || res.vipLevel === undefined
@@ -1063,10 +1022,8 @@ async function onCreate(values: Record<string, any>) {
     username: trimString(values.username) as string,
     password: trimString(values.password) as string,
     tradePassword: trimString(values.tradePassword),
-    mobile: trimString(values.mobile),
+    mobile: trimString(values.mobile) as string,
     inviterMemberUsername: trimString(values.inviterMemberUsername),
-    vipLevel: asOptionalNumber(values.vipLevel),
-    agentUsername: trimString(values.agentUsername),
     accountKind: trimString(values.accountKind),
   };
 
@@ -1081,12 +1038,10 @@ async function onUpdate(values: Record<string, any>) {
 
   const payload: MemberApi.UpdateMemberParams = {
     id: Number(values.id),
-    mobile: trimString(values.mobile),
     password: password || undefined,
     tradePassword: tradePassword || undefined,
     vipLevel: asOptionalNumber(values.vipLevel),
     agentUsername: trimString(values.agentUsername),
-    accountKind: trimString(values.accountKind),
     reputation:
       values.reputation !== undefined && values.reputation !== null
         ? Number(values.reputation)
@@ -1249,8 +1204,7 @@ async function onUpdate(values: Record<string, any>) {
           <div class="text-gray-700">
             已完成任务<span class="font-medium">{{
               row.completedTasks ?? 0
-            }}</span
-            >/{{ row.totalTasks ?? 0 }}
+            }}</span>/{{ row.totalTasks ?? 0 }}
           </div>
           <div class="text-gray-600">信誉值:{{ row.reputation ?? 100 }}</div>
         </div>
@@ -1549,24 +1503,44 @@ async function onUpdate(values: Record<string, any>) {
         <div v-if="relationsLoading" class="flex justify-center py-8">
           <span class="text-gray-500">加载中...</span>
         </div>
-        <div v-else-if="relationsList.length === 0" class="py-8 text-center text-gray-500">
+        <div
+          v-else-if="relationsList.length === 0"
+          class="py-8 text-center text-gray-500"
+        >
           暂无数据
         </div>
         <table v-else class="w-full border-collapse border border-gray-200">
           <thead>
             <tr class="bg-gray-50">
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">关系</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">用户名</th>
-              <th class="border border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-600">余额</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">创建时间</th>
-              <th class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600">归属代理</th>
+              <th
+                class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600"
+              >
+                关系
+              </th>
+              <th
+                class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600"
+              >
+                用户名
+              </th>
+              <th
+                class="border border-gray-200 px-3 py-2 text-right text-sm font-medium text-gray-600"
+              >
+                余额
+              </th>
+              <th
+                class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600"
+              >
+                创建时间
+              </th>
+              <th
+                class="border border-gray-200 px-3 py-2 text-left text-sm font-medium text-gray-600"
+              >
+                归属代理
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="item in relationsList"
-              :key="item.username"
-            >
+            <tr v-for="item in relationsList" :key="item.username">
               <td class="border border-gray-200 px-3 py-2 text-sm">
                 <Tag :color="getRelationTypeColor(item.relationType)">
                   {{ formatRelationType(item.relationType) }}
@@ -1578,10 +1552,14 @@ async function onUpdate(values: Record<string, any>) {
               <td class="border border-gray-200 px-3 py-2 text-right text-sm">
                 {{ item.availableBalance ?? '0.00' }}
               </td>
-              <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
+              <td
+                class="border border-gray-200 px-3 py-2 text-sm text-gray-600"
+              >
                 {{ item.createAt ? formatDateTime(item.createAt) : '-' }}
               </td>
-              <td class="border border-gray-200 px-3 py-2 text-sm text-gray-600">
+              <td
+                class="border border-gray-200 px-3 py-2 text-sm text-gray-600"
+              >
                 {{ item.agentUsername ?? '-' }}
               </td>
             </tr>
@@ -1590,11 +1568,13 @@ async function onUpdate(values: Record<string, any>) {
         <div class="mt-4 text-xs text-gray-500">
           <div class="flex items-center gap-4">
             <span class="flex items-center gap-1">
-              <span class="inline-block h-3 w-3 rounded-full bg-blue-500"></span>
+              <span class="inline-block size-3 rounded-full bg-blue-500"></span>
               上级
             </span>
             <span class="flex items-center gap-1">
-              <span class="inline-block h-3 w-3 rounded-full bg-orange-500"></span>
+              <span
+                class="inline-block size-3 rounded-full bg-orange-500"
+              ></span>
               下级
             </span>
           </div>

@@ -176,12 +176,9 @@ export namespace MemberApi {
     password: string;
     /** 交易密码（可选；不传则不设置） */
     tradePassword?: string;
-    mobile?: string;
+    mobile: string;
     /** 邀请人会员账号（上级会员username，可选） */
     inviterMemberUsername?: string;
-    vipLevel?: number;
-    /** 归属代理账号（t_user.username，可选；不传则默认为admin） */
-    agentUsername?: string;
     /** 账号类型（test 测试 / formal 正式）；不传则后端默认为正式 */
     accountKind?: string;
   }
@@ -190,15 +187,12 @@ export namespace MemberApi {
   export interface UpdateMemberParams {
     /** 会员 ID（用于通过 @Valid 校验） */
     id: number;
-    mobile?: string;
     password?: string;
     /** 交易密码（可选；不传/空则不重置） */
     tradePassword?: string;
     vipLevel?: number;
     /** 归属代理账号（t_user.username）；传入则更新，不传则不改 */
     agentUsername?: string;
-    /** 账号类型（test 测试 / formal 正式）；传入则更新，不传则不改 */
-    accountKind?: string;
     /** 信誉值（0-100，默认100）；传入则更新，不传则不改 */
     reputation?: number;
     /** 提现网络（传空或null表示清空） */
