@@ -1046,9 +1046,9 @@ async function onUpdate(values: Record<string, any>) {
       values.reputation !== undefined && values.reputation !== null
         ? Number(values.reputation)
         : undefined,
-    withdrawNetwork: trimString(values.withdrawNetwork) || undefined,
-    withdrawCurrency: trimString(values.withdrawCurrency) || undefined,
-    withdrawAddress: trimString(values.withdrawAddress) || undefined,
+    withdrawNetwork: trimString(values.withdrawNetwork) || '',
+    withdrawCurrency: trimString(values.withdrawCurrency) || '',
+    withdrawAddress: trimString(values.withdrawAddress) || '',
   };
 
   await updateMemberApi(payload);
