@@ -1397,7 +1397,7 @@ async function onUpdate(values: Record<string, any>) {
           <div class="mb-1 text-sm text-gray-600">变动金额</div>
           <InputNumber
             v-model:value="adjustAmount"
-            class="w-full"
+            style="width: 100%"
             :step="0.01"
             placeholder="正数充值，负数扣款"
           />
