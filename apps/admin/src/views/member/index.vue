@@ -75,8 +75,6 @@ function asOptionalNumber(value: unknown): number | undefined {
   return Number.isFinite(num) ? num : undefined;
 }
 
-const detailData = ref<MemberApi.MemberDetailVo | null>(null);
-
 // ---- 连单设置 ----
 const chainMemberId = ref<null | number>(null);
 const chainUsername = ref('');
@@ -297,9 +295,6 @@ const [RechargeAddressModal, rechargeAddressModalApi] = useVbenModal({
       });
       message.success('保存成功');
       rechargeAddressModalApi.close();
-      if (detailData.value?.id === id) {
-        detailData.value = updated;
-      }
       await GridApi.reload();
     } finally {
       rechargeAddressModalApi.unlock();
@@ -404,25 +399,6 @@ const [ComboCountModal, comboCountModalApi] = useVbenModal({
   },
 });
 
-const [DetailModal, detailModalApi] = useVbenModal({
-  showConfirmButton: false,
-  showCancelButton: true,
-  cancelText: '关闭',
-  onCancel() {
-    detailModalApi.close();
-  },
-  onOpenChange(isOpen: boolean) {
-    detailData.value = isOpen
-      ? (detailModalApi.getData<MemberApi.MemberDetailVo>() ?? null)
-      : null;
-  },
-});
-
-async function onViewDetail(id: number) {
-  const detail = await getMemberApi(id);
-  detailModalApi.setData(detail).open();
-}
-
 // ---- 上下级关系弹窗 ----
 const [RelationsModal, relationsModalApi] = useVbenModal({
   title: '上下级关系',
@@ -479,17 +455,6 @@ function formatRelationType(type: string): string {
   }
 }
 
-function formatMemberStatus(status?: null | string) {
-  if (status === 'normal') return '正常（可登录）';
-  if (status === 'pending') return '待激活（不可登录）';
-  return status ?? '-';
-}
-
-function formatAccountKind(kind?: null | string) {
-  if (kind === 'formal') return '正式账号';
-  if (kind === 'test') return '测试账号';
-  return kind ?? '-';
-}
 
 async function openRechargeAddressEditor(row: MemberApi.MemberPageVo) {
   if (!row.id) return;
@@ -546,10 +511,6 @@ function onActionClick({
         checkInDate.value = dayjs();
         checkInModalApi.open();
       }
-      break;
-    }
-    case 'detail': {
-      if (row.id) onViewDetail(row.id);
       break;
     }
     case 'relations': {
@@ -1581,155 +1542,6 @@ async function onUpdate(values: Record<string, any>) {
         </p>
       </div>
     </ComboCountModal>
-
-    <DetailModal title="会员详情" class="w-[920px]">
-      <div
-        v-if="detailData"
-        class="max-h-[70vh] space-y-6 overflow-y-auto pr-1"
-      >
-        <section class="space-y-2">
-          <div class="text-sm font-medium text-gray-800">基础信息</div>
-          <div
-            class="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-sm"
-          >
-            <div class="text-gray-500">会员ID</div>
-            <div>{{ detailData.id }}</div>
-
-            <div class="text-gray-500">用户名</div>
-            <div class="break-all">{{ detailData.username }}</div>
-
-            <div class="text-gray-500">手机号</div>
-            <div>{{ detailData.mobile ?? '-' }}</div>
-
-            <div class="text-gray-500">登录状态</div>
-            <div>{{ formatMemberStatus(detailData.status) }}</div>
-
-            <div class="text-gray-500">前台提现</div>
-            <div>
-              {{
-                detailData.withdrawForbidden === true
-                  ? '禁止主动提现'
-                  : '允许主动提现'
-              }}
-            </div>
-
-            <div class="text-gray-500">账号类型</div>
-            <div>{{ formatAccountKind(detailData.accountKind) }}</div>
-
-            <div class="text-gray-500">VIP等级</div>
-            <div>
-              <template v-if="detailData.vipLevelDetail">
-                {{ detailData.vipLevelDetail.levelLabel || '-' }}
-                <span
-                  v-if="detailData.vipLevelDetail.remark"
-                  class="text-gray-400"
-                >
-                  （{{ detailData.vipLevelDetail.remark }}）
-                </span>
-                <span
-                  v-if="detailData.vipLevel != null"
-                  class="ml-1 text-xs text-gray-400"
-                >
-                  ID {{ detailData.vipLevel }}
-                </span>
-              </template>
-              <template v-else>
-                {{ detailData.vipLevel ?? '-' }}
-              </template>
-            </div>
-
-            <div class="text-gray-500">归属代理</div>
-            <div class="break-all">
-              {{
-                detailData.agentUsername ||
-                (detailData.agentUserId != null
-                  ? `用户ID ${detailData.agentUserId}`
-                  : '-')
-              }}
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-2">
-          <div class="text-sm font-medium text-gray-800">充值与提现地址</div>
-          <div
-            class="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-sm"
-          >
-            <div class="text-gray-500">充值网络</div>
-            <div class="break-all">{{ detailData.rechargeNetwork ?? '-' }}</div>
-
-            <div class="text-gray-500">充值地址</div>
-            <div class="min-w-0 break-all">
-              {{ detailData.rechargeAddress ?? '-' }}
-            </div>
-
-            <div class="text-gray-500">提现网络</div>
-            <div class="break-all">{{ detailData.withdrawNetwork ?? '-' }}</div>
-
-            <div class="text-gray-500">提现币种</div>
-            <div class="break-all">
-              {{ detailData.withdrawCurrency ?? '-' }}
-            </div>
-
-            <div class="text-gray-500">提现地址</div>
-            <div class="min-w-0 break-all">
-              {{ detailData.withdrawAddress ?? '-' }}
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-2">
-          <div class="text-sm font-medium text-gray-800">资产与统计</div>
-          <div
-            class="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-gray-100 pb-4 text-sm"
-          >
-            <div class="text-gray-500">可用余额</div>
-            <div>{{ detailData.totalAvailableBalance ?? '-' }}</div>
-
-            <div class="text-gray-500">冻结余额</div>
-            <div>{{ detailData.frozenAmount ?? '-' }}</div>
-
-            <div class="text-gray-500">任务佣金</div>
-            <div>{{ detailData.taskCommission ?? '-' }}</div>
-
-            <div class="text-gray-500">下级佣金</div>
-            <div>{{ detailData.downlineCommission ?? '-' }}</div>
-
-            <div class="text-gray-500">累计充值金额</div>
-            <div>{{ detailData.depositAmount ?? '-' }}</div>
-
-            <div class="text-gray-500">充值次数</div>
-            <div>{{ detailData.numberDeposits ?? '-' }}</div>
-
-            <div class="text-gray-500">累计提现金额</div>
-            <div>{{ detailData.withdrawalAmount ?? '-' }}</div>
-
-            <div class="text-gray-500">提现次数</div>
-            <div>{{ detailData.numberWithdrawals ?? '-' }}</div>
-          </div>
-        </section>
-
-        <section class="space-y-2">
-          <div class="text-sm font-medium text-gray-800">时间与其他</div>
-          <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <div class="text-gray-500">最后登录时间</div>
-            <div>{{ detailData.lastLoginAt ?? '-' }}</div>
-
-            <div class="text-gray-500">最近签到时间</div>
-            <div>{{ detailData.checkInAt ?? '-' }}</div>
-
-            <div class="text-gray-500">最后登录IP</div>
-            <div class="break-all">{{ detailData.ip ?? '-' }}</div>
-
-            <div class="text-gray-500">创建时间</div>
-            <div>{{ detailData.createAt ?? '-' }}</div>
-
-            <div class="text-gray-500">更新时间</div>
-            <div>{{ detailData.updateAt ?? '-' }}</div>
-          </div>
-        </section>
-      </div>
-    </DetailModal>
 
     <!-- 上下级关系弹窗 -->
     <RelationsModal class="w-[600px]">
