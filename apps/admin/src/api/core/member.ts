@@ -55,6 +55,8 @@ export namespace MemberApi {
     /** 与 vipLevel 对应的等级详情（无匹配时为 null） */
     vipLevelDetail?: null | VipLevelDetailVo;
     availableBalance?: null | number;
+    /** 总可用余额（availableBalance + taskCommission） */
+    totalAvailableBalance?: null | number;
     frozenAmount?: null | number;
     taskCommission?: null | number;
     downlineCommission?: null | number;
@@ -120,6 +122,8 @@ export namespace MemberApi {
     /** 与 vipLevel 对应的等级详情（接口未返回时为 null/undefined） */
     vipLevelDetail?: null | VipLevelDetailVo;
     availableBalance?: null | number;
+    /** 总可用余额（availableBalance + taskCommission） */
+    totalAvailableBalance?: null | number;
     frozenAmount?: null | number;
     taskCommission?: null | number;
     downlineCommission?: null | number;
