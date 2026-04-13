@@ -276,6 +276,30 @@ export namespace MemberApi {
     /** 直接下级数量 */
     directChildrenCount?: null | number;
   }
+
+  /** 会员账变记录 VO（复用后端 OptimizationRecordVo） */
+  export interface MemberAccountChangeVo {
+    id: number;
+    productName: string;
+    productPrice?: null | number;
+    productImage?: null | string;
+    profit?: null | number;
+    commissionRate?: null | number;
+    status: string;
+    statusDesc?: null | string;
+    oldBalance?: null | number;
+    newBalance?: null | number;
+    submitAt?: null | string;
+    completeAt?: null | string;
+    createAt?: null | string;
+  }
+
+  /** 账变记录分页参数 */
+  export interface PageMemberAccountChangeParams {
+    current: number;
+    size: number;
+    memberId: number;
+  }
 }
 
 /**
@@ -394,6 +418,18 @@ export async function setMemberRechargeAddressApi(
   return requestClient.post<MemberApi.MemberDetailVo>(
     `/members/${memberId}/recharge-address`,
     data,
+  );
+}
+
+/**
+ * 查询会员账变记录分页
+ */
+export async function getMemberAccountChangePageApi(
+  params: MemberApi.PageMemberAccountChangeParams,
+) {
+  return requestClient.get<PageResult<MemberApi.MemberAccountChangeVo>>(
+    '/member-account-changes',
+    { params },
   );
 }
 

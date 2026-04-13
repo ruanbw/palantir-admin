@@ -35,6 +35,7 @@ import {
   checkInMemberApi,
   createMemberApi,
   endWithdrawGrabShiftApi,
+  getMemberAccountChangePageApi,
   getMemberApi,
   getMemberListApi,
   getMemberRelationsApi,
@@ -119,6 +120,9 @@ const checkInDate = ref<dayjs.Dayjs | undefined>(dayjs());
 const relationsMemberId = ref<null | number>(null);
 const relationsList = ref<MemberApi.MemberRelationVo[]>([]);
 const relationsLoading = ref(false);
+
+// ---- 用户账变 ----
+const accountChangeMemberId = ref<null | number>(null);
 
 const {
   ensureLoaded: ensureNetworkAddressCatalog,
@@ -455,6 +459,101 @@ async function openRelationsModal(id: number, username?: string) {
   }
 }
 
+// ---- 用户账变弹窗 ----
+const [AccountChangeModal, accountChangeModalApi] = useVbenModal({
+  showConfirmButton: false,
+  showCancelButton: true,
+  cancelText: '关闭',
+  onCancel() {
+    accountChangeModalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      void AccountChangeGridApi.query();
+    }
+  },
+});
+
+const accountChangeGridOptions: DeepPartial<
+  VxeTableGridOptions<MemberApi.MemberAccountChangeVo>
+> = {
+  columns: [
+    { field: 'id', title: '记录ID', minWidth: 80 },
+    { field: 'productName', title: '商品名称', minWidth: 140 },
+    {
+      field: 'productPrice',
+      title: '商品价格',
+      minWidth: 100,
+      formatter: ({ cellValue }: any) => cellValue ?? '-',
+    },
+    {
+      field: 'profit',
+      title: '利润',
+      minWidth: 100,
+      formatter: ({ cellValue }: any) => cellValue ?? '-',
+    },
+    {
+      field: 'oldBalance',
+      title: '操作前余额',
+      minWidth: 110,
+      formatter: ({ cellValue }: any) => cellValue ?? '-',
+    },
+    {
+      field: 'newBalance',
+      title: '操作后余额',
+      minWidth: 110,
+      formatter: ({ cellValue }: any) => cellValue ?? '-',
+    },
+    { field: 'statusDesc', title: '状态', minWidth: 100 },
+    {
+      field: 'createAt',
+      title: '创建时间',
+      minWidth: 160,
+      formatter: ({ cellValue }: any) =>
+        cellValue ? formatDateTime(cellValue) : '-',
+    },
+  ],
+  stripe: true,
+  showOverflow: true,
+  keepSource: true,
+  pagerConfig: {},
+  toolbarConfig: {
+    custom: true,
+    export: false,
+    refresh: true,
+    zoom: true,
+  },
+  proxyConfig: {
+    response: {
+      result: 'records',
+    },
+    ajax: {
+      query: async ({ page }: any) => {
+        const params: MemberApi.PageMemberAccountChangeParams = {
+          current: page.currentPage,
+          size: page.pageSize,
+          memberId: accountChangeMemberId.value!,
+        };
+        return await getMemberAccountChangePageApi(params);
+      },
+    },
+  },
+};
+
+const [AccountChangeGrid, AccountChangeGridApi] = useVbenVxeGrid<
+  MemberApi.MemberAccountChangeVo
+>({
+  gridOptions: accountChangeGridOptions,
+});
+
+async function openAccountChangeModal(id: number, username?: string) {
+  accountChangeMemberId.value = id;
+  accountChangeModalApi.setState({
+    title: `用户账变 - ${username ?? `#${id}`}`,
+  });
+  accountChangeModalApi.open();
+}
+
 function getRelationTypeColor(type: string): string {
   switch (type) {
     case 'child': {
@@ -591,6 +690,10 @@ function onActionClick({
         giftAmount.value = undefined;
         giftModalApi.open();
       }
+      break;
+    }
+    case 'accountChange': {
+      if (row.id) void openAccountChangeModal(row.id, row.username ?? undefined);
       break;
     }
     case 'detail': {
@@ -1770,6 +1873,13 @@ async function onUpdate(values: Record<string, any>) {
         </div>
       </div>
     </RelationsModal>
+
+    <!-- 用户账变弹窗 -->
+    <AccountChangeModal class="w-[960px]">
+      <div class="p-2">
+        <AccountChangeGrid table-title="账变记录" />
+      </div>
+    </AccountChangeModal>
   </Page>
 </template>
 

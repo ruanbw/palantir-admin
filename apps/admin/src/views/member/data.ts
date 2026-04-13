@@ -118,6 +118,10 @@ export function useColumns(
             show: hasPermission(['member:task:toggle']),
           },
           {
+            code: 'accountChange',
+            text: '用户账变',
+          },
+          {
             code: 'detail',
             text: '个人资料',
           },
