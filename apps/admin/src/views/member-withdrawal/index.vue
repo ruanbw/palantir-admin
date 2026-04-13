@@ -11,6 +11,7 @@ import type { MemberWithdrawalApi } from '#/api/core/member-withdrawal';
 import { ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import { message, Modal } from 'ant-design-vue';
 
@@ -290,11 +291,25 @@ const [Grid, gridApi] =
           <div class="text-gray-500">状态</div>
           <div>{{ statusLabel(detailData.status) }}</div>
           <div class="text-gray-500">提现时间</div>
-          <div>{{ detailData.withdrawAt }}</div>
+          <div>
+            {{
+              detailData.withdrawAt
+                ? formatDateTime(detailData.withdrawAt)
+                : '-'
+            }}
+          </div>
           <div class="text-gray-500">创建时间</div>
-          <div>{{ detailData.createAt ?? '-' }}</div>
+          <div>
+            {{
+              detailData.createAt ? formatDateTime(detailData.createAt) : '-'
+            }}
+          </div>
           <div class="text-gray-500">更新时间</div>
-          <div>{{ detailData.updateAt ?? '-' }}</div>
+          <div>
+            {{
+              detailData.updateAt ? formatDateTime(detailData.updateAt) : '-'
+            }}
+          </div>
         </div>
       </div>
     </DetailModal>

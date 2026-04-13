@@ -13,14 +13,12 @@ import { ref } from 'vue';
 import dayjs from 'dayjs';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import { Button, message, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  getOperationLogDetailApi,
-  getOperationLogPageApi,
-} from '#/api';
+import { getOperationLogDetailApi, getOperationLogPageApi } from '#/api';
 
 import { useColumns, useGridFormSchema } from './data';
 
@@ -76,7 +74,8 @@ const [DetailModal, detailModalApi] = useVbenModal({
   },
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      detailData.value = detailModalApi.getData<OperationLogApi.OperationLogDetailVo>() ?? null;
+      detailData.value =
+        detailModalApi.getData<OperationLogApi.OperationLogDetailVo>() ?? null;
     } else {
       detailData.value = null;
     }
@@ -102,7 +101,10 @@ function buildQueryParams(
   const params: OperationLogApi.PageOperationLogParams = {
     current: page.currentPage,
     size: page.pageSize,
-    ...(rest as Omit<OperationLogApi.PageOperationLogParams, 'current' | 'size'>),
+    ...(rest as Omit<
+      OperationLogApi.PageOperationLogParams,
+      'current' | 'size'
+    >),
   };
   if (
     timeRange &&
@@ -114,8 +116,7 @@ function buildQueryParams(
     const [start, end] = timeRange as [dayjs.Dayjs, dayjs.Dayjs];
     if (dayjs.isDayjs(start))
       params.startTime = start.format('YYYY-MM-DDTHH:mm:ss');
-    if (dayjs.isDayjs(end))
-      params.endTime = end.format('YYYY-MM-DDTHH:mm:ss');
+    if (dayjs.isDayjs(end)) params.endTime = end.format('YYYY-MM-DDTHH:mm:ss');
   }
   return params;
 }
@@ -154,14 +155,8 @@ const [Grid] = useVbenVxeGrid<OperationLogApi.OperationLogPageVo>({
 <template>
   <Page>
     <Grid />
-    <DetailModal
-      class="w-[720px]"
-      title="操作日志详情"
-    >
-      <div
-        v-if="detailData"
-        class="max-h-[70vh] overflow-y-auto space-y-4"
-      >
+    <DetailModal class="w-[720px]" title="操作日志详情">
+      <div v-if="detailData" class="max-h-[70vh] overflow-y-auto space-y-4">
         <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
           <div class="text-gray-500">用户名</div>
           <div>{{ detailData.username }}</div>
@@ -183,15 +178,25 @@ const [Grid] = useVbenVxeGrid<OperationLogApi.OperationLogPageVo>({
           <div class="break-all">{{ detailData.userAgent ?? '-' }}</div>
           <div class="text-gray-500">状态</div>
           <div>
-            <Tag :color="OPERATION_LOG_STATUS_COLOR[detailData.status as 0 | 1]">
+            <Tag
+              :color="OPERATION_LOG_STATUS_COLOR[detailData.status as 0 | 1]"
+            >
               {{ OPERATION_LOG_STATUS[detailData.status as 0 | 1] }}
             </Tag>
           </div>
           <div class="text-gray-500">创建时间</div>
-          <div>{{ detailData.createTime }}</div>
+          <div>
+            {{
+              detailData.createTime
+                ? formatDateTime(detailData.createTime)
+                : '-'
+            }}
+          </div>
           <template v-if="detailData.errorMsg">
             <div class="text-gray-500 col-span-1">错误信息</div>
-            <div class="col-span-1 text-red-600 break-all">{{ detailData.errorMsg }}</div>
+            <div class="col-span-1 text-red-600 break-all">
+              {{ detailData.errorMsg }}
+            </div>
           </template>
         </div>
         <div v-if="detailData.params" class="space-y-1">

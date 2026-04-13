@@ -13,14 +13,12 @@ import { ref } from 'vue';
 import dayjs from 'dayjs';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  getMemberRechargeDetailApi,
-  getMemberRechargePageApi,
-} from '#/api';
+import { getMemberRechargeDetailApi, getMemberRechargePageApi } from '#/api';
 
 import { useColumns, useGridFormSchema } from './data';
 
@@ -178,52 +176,46 @@ function currencyLabel(currency: string) {
         class="max-h-[70vh] space-y-4 overflow-y-auto text-sm"
       >
         <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-          <div class="text-gray-500">
-            记录ID
-          </div>
+          <div class="text-gray-500">记录ID</div>
           <div>{{ detailData.id }}</div>
-          <div class="text-gray-500">
-            会员ID
-          </div>
+          <div class="text-gray-500">会员ID</div>
           <div>{{ detailData.memberId }}</div>
-          <div class="text-gray-500">
-            归属代理
-          </div>
+          <div class="text-gray-500">归属代理</div>
           <div>{{ detailData.agentUsername ?? '-' }}</div>
-          <div class="text-gray-500">
-            用户
-          </div>
+          <div class="text-gray-500">用户</div>
           <div>{{ detailData.memberUsername }}</div>
-          <div class="text-gray-500">
-            手机号
-          </div>
+          <div class="text-gray-500">手机号</div>
           <div class="break-all">
             {{ detailData.contact ?? '-' }}
           </div>
-          <div class="text-gray-500">
-            充值金额
-          </div>
+          <div class="text-gray-500">充值金额</div>
           <div class="text-red-600 font-medium">
             {{ detailData.amount }} {{ currencyLabel(detailData.currency) }}
           </div>
-          <div class="text-gray-500">
-            充值类型
-          </div>
+          <div class="text-gray-500">充值类型</div>
           <div class="text-red-600">
             {{ detailData.rechargeType }}
           </div>
-          <div class="text-gray-500">
-            充值时间
+          <div class="text-gray-500">充值时间</div>
+          <div>
+            {{
+              detailData.rechargeAt
+                ? formatDateTime(detailData.rechargeAt)
+                : '-'
+            }}
           </div>
-          <div>{{ detailData.rechargeAt }}</div>
-          <div class="text-gray-500">
-            创建时间
+          <div class="text-gray-500">创建时间</div>
+          <div>
+            {{
+              detailData.createAt ? formatDateTime(detailData.createAt) : '-'
+            }}
           </div>
-          <div>{{ detailData.createAt ?? '-' }}</div>
-          <div class="text-gray-500">
-            更新时间
+          <div class="text-gray-500">更新时间</div>
+          <div>
+            {{
+              detailData.updateAt ? formatDateTime(detailData.updateAt) : '-'
+            }}
           </div>
-          <div>{{ detailData.updateAt ?? '-' }}</div>
         </div>
       </div>
     </DetailModal>

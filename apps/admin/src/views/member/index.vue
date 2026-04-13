@@ -1316,15 +1316,23 @@ async function onUpdate(values: Record<string, any>) {
         <div class="member-kv-cell space-y-1 text-left text-xs/5">
           <div class="flex gap-2">
             <span class="w-20 shrink-0 text-gray-500">创建时间</span>
-            <span class="min-w-0 break-all">{{ row.createAt }}</span>
+            <span class="min-w-0 break-all">{{
+              row.createAt ? formatDateTime(row.createAt) : '-'
+            }}</span>
           </div>
           <div class="flex gap-2">
             <span class="w-20 shrink-0 text-gray-500">更新时间</span>
-            <span class="min-w-0 break-all">{{ row.updateAt }}</span>
+            <span class="min-w-0 break-all">{{
+              row.updateAt ? formatDateTime(row.updateAt) : '-'
+            }}</span>
           </div>
           <div class="flex gap-2">
             <span class="w-20 shrink-0 text-gray-500">最后登录</span>
-            <span class="min-w-0 break-all">{{ row.loginLog?.createAt }}</span>
+            <span class="min-w-0 break-all">{{
+              row.loginLog?.createAt
+                ? formatDateTime(row.loginLog.createAt)
+                : '-'
+            }}</span>
           </div>
           <div class="flex gap-2">
             <span class="w-20 shrink-0 text-gray-500">登录IP</span>
@@ -1342,7 +1350,8 @@ async function onUpdate(values: Record<string, any>) {
           <div class="text-gray-700">
             已完成任务<span class="font-medium">{{
               row.completedTasks ?? 0
-            }}</span>/{{ row.totalTasks ?? 0 }}
+            }}</span
+            >/{{ row.totalTasks ?? 0 }}
           </div>
           <div class="text-gray-600">信誉值:{{ row.reputation ?? 100 }}</div>
         </div>
@@ -1762,19 +1771,39 @@ async function onUpdate(values: Record<string, any>) {
           <div class="text-sm font-medium text-gray-800">时间与其他</div>
           <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <div class="text-gray-500">最后登录时间</div>
-            <div>{{ detailData.lastLoginAt ?? '-' }}</div>
+            <div>
+              {{
+                detailData.lastLoginAt
+                  ? formatDateTime(detailData.lastLoginAt)
+                  : '-'
+              }}
+            </div>
 
             <div class="text-gray-500">最近签到时间</div>
-            <div>{{ detailData.checkInAt ?? '-' }}</div>
+            <div>
+              {{
+                detailData.checkInAt
+                  ? formatDateTime(detailData.checkInAt)
+                  : '-'
+              }}
+            </div>
 
             <div class="text-gray-500">最后登录IP</div>
             <div class="break-all">{{ detailData.ip ?? '-' }}</div>
 
             <div class="text-gray-500">创建时间</div>
-            <div>{{ detailData.createAt ?? '-' }}</div>
+            <div>
+              {{
+                detailData.createAt ? formatDateTime(detailData.createAt) : '-'
+              }}
+            </div>
 
             <div class="text-gray-500">更新时间</div>
-            <div>{{ detailData.updateAt ?? '-' }}</div>
+            <div>
+              {{
+                detailData.updateAt ? formatDateTime(detailData.updateAt) : '-'
+              }}
+            </div>
           </div>
         </section>
       </div>
