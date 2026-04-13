@@ -26,8 +26,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (!valid) return;
 
     const values = await formApi.getValues<{
-      network: string;
       address: string;
+      network: string;
     }>();
 
     drawerApi.lock();
@@ -75,4 +75,3 @@ const drawerTitle = computed(() =>
     <Form />
   </Drawer>
 </template>
-

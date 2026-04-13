@@ -123,18 +123,13 @@ export function useGridFormSchema(
       },
     },
     {
-      component: 'Select',
+      component: 'AutoComplete',
       fieldName: 'applyNetwork',
       label: '申请网络',
       componentProps: {
         placeholder: '请选择',
         allowClear: true,
         options: networkOptions,
-        showSearch: true,
-        filterOption: (input: string, option: { label?: string }) =>
-          (option.label ?? '')
-            .toLowerCase()
-            .includes(input.trim().toLowerCase()),
       },
     },
     {

@@ -5,7 +5,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
-import { Select } from 'ant-design-vue';
+import { AutoComplete } from 'ant-design-vue';
 
 import { updateMemberRechargeAddressChangeRequestApi } from '#/api';
 import { useNetworkAddressCatalog } from '#/composables/useNetworkAddressCatalog';
@@ -34,12 +34,6 @@ watch(adminNetwork, (newNet, oldNet) => {
   if (oldNet === '' || oldNet === newNet) return;
   adminAddress.value = '';
 });
-
-function filterAntSelectOption(input: string, option?: { label?: unknown }) {
-  return String(option?.label ?? '')
-    .toLowerCase()
-    .includes(input.trim().toLowerCase());
-}
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onConfirm() {
@@ -82,26 +76,22 @@ const drawerTitle = computed(() => '编辑后台信息');
     <div class="space-y-3 py-1">
       <div>
         <div class="mb-1 text-sm text-gray-600">后台网络</div>
-        <Select
+        <AutoComplete
           v-model:value="adminNetwork"
           class="w-full"
           placeholder="请选择网络"
           :options="adminNetworkSelectOptions"
           allow-clear
-          show-search
-          :filter-option="filterAntSelectOption"
         />
       </div>
       <div>
         <div class="mb-1 text-sm text-gray-600">后台地址</div>
-        <Select
+        <AutoComplete
           v-model:value="adminAddress"
           class="w-full"
           placeholder="请选择地址"
           :options="adminAddressSelectOptions"
           allow-clear
-          show-search
-          :filter-option="filterAntSelectOption"
         />
       </div>
     </div>

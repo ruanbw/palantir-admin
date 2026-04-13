@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { NetworkAddressApi } from '#/api';
 
+import { onMounted } from 'vue';
+
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { Plus } from '@vben/icons';
 
@@ -8,9 +10,12 @@ import { Button, message, Popconfirm } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteNetworkAddress, pageNetworkAddresses } from '#/api';
+import { useNetworkAddressCatalog } from '#/composables/useNetworkAddressCatalog';
 
 import { useColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+
+const { ensureLoaded, networkOptions, rows } = useNetworkAddressCatalog();
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: Form,
@@ -70,6 +75,23 @@ function onDelete(row: NetworkAddressApi.NetworkAddressPageVo) {
 function onCreate() {
   formDrawerApi.setData({}).open();
 }
+
+onMounted(async () => {
+  await ensureLoaded();
+  const seen = new Set<string>();
+  const addressOptions: { label: string; value: string }[] = [];
+  for (const r of rows.value) {
+    const addr = r.address?.trim() ?? '';
+    if (!addr || seen.has(addr)) continue;
+    seen.add(addr);
+    addressOptions.push({ label: addr, value: addr });
+  }
+  gridApi.setState({
+    formOptions: {
+      schema: useGridFormSchema(networkOptions.value, addressOptions),
+    },
+  });
+});
 </script>
 
 <template>
@@ -83,7 +105,7 @@ function onCreate() {
         </Button>
       </template>
       <template #network_address_operation="{ row }">
-        <div class="flex items-center justify-center gap-2">
+        <div class="flex-center gap-2">
           <Button size="small" type="link" @click="onEdit(row)">编辑</Button>
           <Popconfirm title="确定删除该网络地址吗？" @confirm="onDelete(row)">
             <Button danger size="small" type="link">删除</Button>
@@ -93,4 +115,3 @@ function onCreate() {
     </Grid>
   </Page>
 </template>
-

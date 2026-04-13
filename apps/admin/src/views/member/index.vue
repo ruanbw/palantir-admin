@@ -16,6 +16,7 @@ import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
 import {
+  AutoComplete,
   Button,
   DatePicker,
   InputNumber,
@@ -157,12 +158,6 @@ watch(rechargeNetwork, (newNet, oldNet) => {
 function disabledFutureDate(current?: dayjs.Dayjs) {
   if (!current) return false;
   return current.isAfter(dayjs(), 'day');
-}
-
-function filterAntSelectOption(input: string, option?: { label?: unknown }) {
-  return String(option?.label ?? '')
-    .toLowerCase()
-    .includes(input.trim().toLowerCase());
 }
 
 const [GiftModal, giftModalApi] = useVbenModal({
@@ -540,11 +535,10 @@ const accountChangeGridOptions: DeepPartial<
   },
 };
 
-const [AccountChangeGrid, AccountChangeGridApi] = useVbenVxeGrid<
-  MemberApi.MemberAccountChangeVo
->({
-  gridOptions: accountChangeGridOptions,
-});
+const [AccountChangeGrid, AccountChangeGridApi] =
+  useVbenVxeGrid<MemberApi.MemberAccountChangeVo>({
+    gridOptions: accountChangeGridOptions,
+  });
 
 async function openAccountChangeModal(id: number, username?: string) {
   accountChangeMemberId.value = id;
@@ -639,6 +633,11 @@ function onActionClick({
   row,
 }: OnActionClickParams<MemberApi.MemberPageVo>) {
   switch (code) {
+    case 'accountChange': {
+      if (row.id)
+        void openAccountChangeModal(row.id, row.username ?? undefined);
+      break;
+    }
     case 'balanceAdjust': {
       if (row.id) {
         adjustMemberId.value = row.id;
@@ -655,6 +654,10 @@ function onActionClick({
         checkInDate.value = dayjs();
         checkInModalApi.open();
       }
+      break;
+    }
+    case 'detail': {
+      if (row.id) onViewDetail(row.id);
       break;
     }
     case 'edit': {
@@ -690,14 +693,6 @@ function onActionClick({
         giftAmount.value = undefined;
         giftModalApi.open();
       }
-      break;
-    }
-    case 'accountChange': {
-      if (row.id) void openAccountChangeModal(row.id, row.username ?? undefined);
-      break;
-    }
-    case 'detail': {
-      if (row.id) onViewDetail(row.id);
       break;
     }
     case 'relations': {
@@ -1474,26 +1469,22 @@ async function onUpdate(values: Record<string, any>) {
         </div>
         <div>
           <div class="mb-1 text-sm text-gray-600">充值网络</div>
-          <Select
+          <AutoComplete
             v-model:value="rechargeNetwork"
             class="w-full"
             placeholder="请先选择网络"
             :options="rechargeNetworkSelectOptions"
             allow-clear
-            show-search
-            :filter-option="filterAntSelectOption"
           />
         </div>
         <div>
           <div class="mb-1 text-sm text-gray-600">充值地址</div>
-          <Select
+          <AutoComplete
             v-model:value="rechargeAddress"
             class="w-full"
             placeholder="请选择地址"
             :options="rechargeAddressSelectOptions"
             allow-clear
-            show-search
-            :filter-option="filterAntSelectOption"
           />
         </div>
       </div>
