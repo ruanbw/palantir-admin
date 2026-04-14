@@ -1260,7 +1260,7 @@ async function onUpdate(values: Record<string, any>) {
           <div class="flex gap-2">
             <span class="w-16 shrink-0 text-gray-500">可用余额</span>
             <span class="min-w-0 break-all">
-              {{ row.totalAvailableBalance }}
+              {{ row.availableBalance }}
             </span>
           </div>
           <div class="flex gap-2">

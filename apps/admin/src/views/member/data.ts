@@ -72,7 +72,10 @@ export function useColumns(
         },
         name: 'CellOperation',
         options: [
-          'edit',
+          {
+            code: 'edit',
+            text: '个人资料',
+          },
           {
             code: 'setChain',
             text: '连单设置',
@@ -123,7 +126,7 @@ export function useColumns(
           },
           {
             code: 'detail',
-            text: '个人资料',
+            text: '会员详情',
           },
           {
             code: 'relations',
