@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Badge, Button, Space, Spin } from 'ant-design-vue';
+import { Badge, Button, notification, Space, Spin } from 'ant-design-vue';
 
 import { getMemberPendingStatsApi } from '#/api';
 
@@ -20,6 +20,11 @@ const withdrawalCount = ref(0);
 const rechargeFillCount = ref(0);
 const withdrawConfigRequestCount = ref(0);
 
+const audio = new Audio('/xm3463.mp3');
+audio.loop = true;
+const NOTIFICATION_KEY = 'pending-stats-alert';
+let alertActive = false;
+
 /** 进入对应列表页后隐藏该入口徽标，避免跳转后仍显示或轮询回刷 */
 const withdrawalBadgeCount = computed(() =>
   route.name === 'MemberWithdrawalList' ? 0 : withdrawalCount.value,
@@ -35,8 +40,52 @@ const withdrawConfigBadgeCount = computed(() =>
     : withdrawConfigRequestCount.value,
 );
 
+const hasPending = computed(
+  () =>
+    withdrawalCount.value > 0 ||
+    rechargeFillCount.value > 0 ||
+    withdrawConfigRequestCount.value > 0,
+);
+
 /** 距上一次定时轮询以来的停留秒数（每次轮询结束后会归零重新计） */
 const staySeconds = ref(0);
+
+function startAlert() {
+  if (alertActive) return;
+  alertActive = true;
+  audio.play().catch(() => {
+    /* 浏览器阻止自动播放，用户点击通知后可恢复 */
+  });
+  notification.warning({
+    key: NOTIFICATION_KEY,
+    message: '待审核提醒',
+    description: '有新的待审核项目，点击前往处理',
+    duration: 0,
+    placement: 'topRight',
+    onClick: () => {
+      navigateToPending();
+    },
+  });
+}
+
+function stopAlert() {
+  if (!alertActive) return;
+  alertActive = false;
+  audio.pause();
+  audio.currentTime = 0;
+  notification.close(NOTIFICATION_KEY);
+}
+
+function navigateToPending() {
+  stopAlert();
+  if (withdrawalCount.value > 0) {
+    goWithdrawals();
+  } else if (rechargeFillCount.value > 0) {
+    goRechargeAddressChange();
+  } else if (withdrawConfigRequestCount.value > 0) {
+    goWithdrawConfigRequests();
+  }
+}
 
 async function fetchStats(resetStayAfterPoll = false) {
   loading.value = true;
@@ -78,20 +127,33 @@ watch(
   },
 );
 
+watch(hasPending, (pending) => {
+  if (pending && !alertActive) {
+    startAlert();
+  } else if (!pending && alertActive) {
+    stopAlert();
+  }
+});
+
 onUnmounted(() => {
   if (statsPollTimer) clearInterval(statsPollTimer);
   if (stayTickTimer) clearInterval(stayTickTimer);
+  stopAlert();
+  audio.src = '';
 });
 
 function goWithdrawals() {
+  stopAlert();
   router.push({ name: 'MemberWithdrawalList' });
 }
 
 function goRechargeAddressChange() {
+  stopAlert();
   router.push({ name: 'MemberRechargeAddressChangeRequestList' });
 }
 
 function goWithdrawConfigRequests() {
+  stopAlert();
   router.push({ name: 'MemberWithdrawConfigRequestList' });
 }
 </script>

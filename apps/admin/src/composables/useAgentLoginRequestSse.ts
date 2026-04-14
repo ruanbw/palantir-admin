@@ -10,6 +10,8 @@ import { useAccessStore } from '@vben/stores';
 
 import { Modal } from 'ant-design-vue';
 
+import { useAuthStore } from '#/store';
+
 type LoginRequestCreatedPayload = {
   requestId: string;
   username?: string;
@@ -119,6 +121,15 @@ export function useAgentLoginRequestSse() {
             async onopen(res) {
               if (!res.ok) {
                 connected.value = false;
+                if (res.status === 401) {
+                  // 会话已失效，停止重连并触发登出
+                  stop();
+                  const accessStore = useAccessStore();
+                  const authStore = useAuthStore();
+                  accessStore.setAccessToken(null);
+                  await authStore.logout();
+                  throw new Error('SSE_AUTH_EXPIRED');
+                }
                 throw new Error(`SSE open failed: ${res.status}`);
               }
               attempt = 0; // 成功建立连接后重置退避
@@ -127,6 +138,10 @@ export function useAgentLoginRequestSse() {
               const eventName = (msg.event || '').toLowerCase();
               if (eventName === 'connected') {
                 connected.value = true;
+                return;
+              }
+              if (eventName === 'heartbeat') {
+                // 服务端心跳，连接存活，无需处理
                 return;
               }
               if (eventName === 'login_request_created') {
