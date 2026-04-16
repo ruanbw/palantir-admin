@@ -107,6 +107,16 @@ const DEFAULT_TIME_ZONE_OPTIONS: TimezoneOption[] = [
     timezone: 'Asia/Seoul',
     label: 'Asia/Seoul(GMT+9)',
   },
+  {
+    offset: 10,
+    timezone: 'Australia/Sydney',
+    label: 'Australia/Sydney(GMT+10)',
+  },
+  {
+    offset: 10,
+    timezone: 'Australia/Melbourne',
+    label: 'Australia/Melbourne(GMT+10)',
+  },
 ];
 
 export const COLOR_PRESETS = [...BUILT_IN_THEME_PRESETS].slice(0, 7);
