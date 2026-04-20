@@ -61,7 +61,8 @@ export function useColumns(
     {
       align: 'left',
       field: 'checkInAt',
-      formatter: ({ cellValue }) => formatDateTime(cellValue) ?? '-',
+      formatter: ({ cellValue }) =>
+        cellValue ? formatDateTime(cellValue) : '-',
       width: 172,
       showOverflow: true,
       title: '签到时间',
@@ -141,6 +142,7 @@ export function useColumns(
       headerAlign: 'center',
       showOverflow: false,
       title: '操作',
+      minWidth: 200,
     },
   ];
 }
