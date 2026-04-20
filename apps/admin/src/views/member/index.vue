@@ -1224,19 +1224,19 @@ async function onUpdate(values: Record<string, any>) {
           :class="{ 'text-red-500': row.accountKind === 'formal' }"
         >
           <div class="flex gap-2">
-            <span class="w-16 shrink-0">用户名</span>
+            <span class=" shrink-0">用户名</span>
             <span class="min-w-0 break-all">{{ row.username }}</span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0">手机号</span>
+            <span class=" shrink-0">手机号</span>
             <span class="min-w-0 break-all">{{ row.mobile }}</span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0">归属代理</span>
+            <span class=" shrink-0">归属代理</span>
             <span class="min-w-0 break-all">{{ row.agentUsername }}</span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0">VIP</span>
+            <span class=" shrink-0">VIP</span>
             <span class="min-w-0 break-all">
               <template v-if="row.vipLevelDetail">
                 <span>{{ row.vipLevelDetail.levelLabel || '-' }}</span>
@@ -1258,25 +1258,25 @@ async function onUpdate(values: Record<string, any>) {
       <template #amount_info="{ row }">
         <div class="member-kv-cell space-y-1 text-left text-xs/5">
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">可用余额</span>
+            <span class=" shrink-0 text-gray-500">可用余额</span>
             <span class="min-w-0 break-all">
               {{ row.availableBalance }}
             </span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">冻结余额</span>
+            <span class=" shrink-0 text-gray-500">冻结余额</span>
             <span class="min-w-0 break-all">
               {{ row.frozenAmount }}
             </span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">任务佣金</span>
+            <span class=" shrink-0 text-gray-500">任务佣金</span>
             <span class="min-w-0 break-all">
               {{ row.taskCommission }}
             </span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">下级佣金</span>
+            <span class=" shrink-0 text-gray-500">下级佣金</span>
             <span class="min-w-0 break-all">
               {{ row.downlineCommission }}
             </span>
@@ -1286,25 +1286,25 @@ async function onUpdate(values: Record<string, any>) {
       <template #recharge_withdrawal_info="{ row }">
         <div class="member-kv-cell space-y-1 text-left text-xs/5">
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">充值金额</span>
+            <span class=" shrink-0 text-gray-500">充值金额</span>
             <span class="min-w-0 break-all">
               {{ row.depositAmount }}
             </span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">充值次数</span>
+            <span class=" shrink-0 text-gray-500">充值次数</span>
             <span class="min-w-0 break-all">
               {{ row.numberDeposits }}
             </span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">提现金额</span>
+            <span class=" shrink-0 text-gray-500">提现金额</span>
             <span class="min-w-0 break-all">
               {{ row.withdrawalAmount }}
             </span>
           </div>
           <div class="flex gap-2">
-            <span class="w-16 shrink-0 text-gray-500">提现次数</span>
+            <span class=" shrink-0 text-gray-500">提现次数</span>
             <span class="min-w-0 break-all">
               {{ row.numberWithdrawals }}
             </span>
@@ -1315,19 +1315,19 @@ async function onUpdate(values: Record<string, any>) {
       <template #time_ip_info="{ row }">
         <div class="member-kv-cell space-y-1 text-left text-xs/5">
           <div class="flex gap-2">
-            <span class="w-20 shrink-0 text-gray-500">创建时间</span>
+            <span class="shrink-0 text-gray-500">创建时间</span>
             <span class="min-w-0 break-all">{{
               row.createAt ? formatDateTime(row.createAt) : '-'
             }}</span>
           </div>
           <div class="flex gap-2">
-            <span class="w-20 shrink-0 text-gray-500">更新时间</span>
+            <span class="shrink-0 text-gray-500">更新时间</span>
             <span class="min-w-0 break-all">{{
               row.updateAt ? formatDateTime(row.updateAt) : '-'
             }}</span>
           </div>
           <div class="flex gap-2">
-            <span class="w-20 shrink-0 text-gray-500">最后登录</span>
+            <span class="shrink-0 text-gray-500">最后登录</span>
             <span class="min-w-0 break-all">{{
               row.loginLog?.createAt
                 ? formatDateTime(row.loginLog.createAt)
@@ -1335,7 +1335,7 @@ async function onUpdate(values: Record<string, any>) {
             }}</span>
           </div>
           <div class="flex gap-2">
-            <span class="w-20 shrink-0 text-gray-500">登录IP</span>
+            <span class="w-[48px] shrink-0 text-gray-500">登录IP</span>
             <span class="min-w-0 break-all">{{ row.loginLog?.ip }}</span>
           </div>
         </div>
@@ -1350,8 +1350,7 @@ async function onUpdate(values: Record<string, any>) {
           <div class="text-gray-700">
             已完成任务<span class="font-medium">{{
               row.completedTasks ?? 0
-            }}</span
-            >/{{ row.totalTasks ?? 0 }}
+            }}</span>/{{ row.totalTasks ?? 0 }}
           </div>
           <div class="text-gray-600">信誉值:{{ row.reputation ?? 100 }}</div>
         </div>
@@ -1380,20 +1379,22 @@ async function onUpdate(values: Record<string, any>) {
             （{{ row.chainVersion === 'new' ? '新' : '老' }}）
           </div>
           <!-- 修改组合次数按钮 -->
-          <button
-            class="mt-0.5 rounded-sm bg-red-400 px-2 py-0.5 text-xs text-white hover:bg-red-500"
-            @click.stop="openComboCountModal(row)"
-          >
-            修改组合次数(当前X{{ row.comboCount ?? 0 }})
-          </button>
-          <!-- 取消连单（仅有连单时显示） -->
-          <button
-            v-if="row.chain1"
-            class="mt-0.5 rounded-sm bg-blue-400 px-2 py-0.5 text-xs text-white hover:bg-blue-500"
-            @click.stop="onCancelChain(row)"
-          >
-            取消连单
-          </button>
+          <div class="flex flex-col items-start gap-1">
+            <button
+              class="mt-0.5 rounded-sm bg-red-400 px-2 py-0.5 text-xs text-white hover:bg-red-500"
+              @click.stop="openComboCountModal(row)"
+            >
+              修改组合次数(当前X{{ row.comboCount ?? 0 }})
+            </button>
+            <!-- 取消连单（仅有连单时显示） -->
+            <button
+              v-if="row.chain1"
+              class="mt-0.5 rounded-sm bg-blue-400 px-2 py-0.5 text-xs text-white hover:bg-blue-500"
+              @click.stop="onCancelChain(row)"
+            >
+              取消连单
+            </button>
+          </div>
         </div>
       </template>
     </Grid>

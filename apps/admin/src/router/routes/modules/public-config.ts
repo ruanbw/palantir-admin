@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/public-config',
     component: () => import('#/views/public-config/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:settings-2',
       order: 50,
       title: '公共配置',

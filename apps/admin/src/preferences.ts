@@ -10,6 +10,12 @@ export const overridesPreferences = defineOverridesPreferences({
   app: {
     name: import.meta.env.VITE_APP_TITLE,
   },
+  sidebar: {
+    width: 120,
+  },
+  tabbar: {
+    enable: false,
+  },
   logo: {
     source: '/logo-01.svg',
   },

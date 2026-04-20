@@ -1,3 +1,4 @@
+export * from './announcement';
 export * from './auth';
 export * from './customer-service-link';
 export * from './dashboard-stats';

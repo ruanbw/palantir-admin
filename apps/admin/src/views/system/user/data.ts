@@ -11,6 +11,7 @@ export function useColumns(
       width: 100,
       cellRender: { name: 'CellImage' },
     },
+    { field: 'username', title: '用户名', width: 100 },
     { field: 'nickName', title: '昵称', width: 100 },
     { field: 'mobile', title: '手机号', width: 150 },
     { field: 'type', title: '类型', width: 120, slots: { default: 'type' } },

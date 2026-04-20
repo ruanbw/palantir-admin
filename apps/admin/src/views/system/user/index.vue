@@ -44,7 +44,7 @@ interface RowType extends UserApi.PaginatedUser {
 // 权限配置弹窗相关
 const permissionModalVisible = ref(false);
 const permissionLoading = ref(false);
-const currentUser = ref<UserApi.PaginatedUser | null>(null);
+const currentUser = ref<null | UserApi.PaginatedUser>(null);
 const selectedPermissions = ref<string[]>([]);
 
 /**
@@ -54,6 +54,16 @@ const formOptions: VbenFormProps = {
   // 默认展开
   collapsed: false,
   schema: [
+    {
+      component: 'Input',
+      componentProps: {
+        placeholder: 'Please enter username',
+        clearable: true,
+      },
+      defaultValue: '',
+      fieldName: 'username',
+      label: '用户名',
+    },
     {
       component: 'Input',
       componentProps: {

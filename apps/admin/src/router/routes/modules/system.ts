@@ -17,6 +17,7 @@ const routes: RouteRecordRaw[] = [
     path: '/system/agent-login-requests',
     component: () => import('#/views/system/agent-login-requests/index.vue'),
     meta: {
+      authority: ['system'],
       hideInBreadcrumb: true,
       hideInMenu: true,
       hideInTab: true,
@@ -30,6 +31,7 @@ const routes: RouteRecordRaw[] = [
     path: '/system/operation-log',
     component: () => import('#/views/system/operation-log/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:file-text',
       order: 102,
       title: '日志记录',

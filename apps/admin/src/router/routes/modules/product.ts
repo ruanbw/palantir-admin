@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/products',
     component: () => import('#/views/products/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:shopping-bag',
       order: 0,
       title: '商品管理',

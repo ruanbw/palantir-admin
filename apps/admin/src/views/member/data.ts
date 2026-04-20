@@ -1,6 +1,8 @@
 import type { OnActionClickFn, VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MemberApi } from '#/api/core/member';
 
+import { formatDateTime } from '@vben/utils';
+
 export type PermissionChecker = (codes: string[]) => boolean;
 
 export function useColumns(
@@ -11,7 +13,7 @@ export function useColumns(
     {
       align: 'left',
       field: 'baseInfo',
-      minWidth: 240,
+      width: 160,
       showOverflow: false,
       slots: { default: 'base_info' },
       title: '用户基础信息',
@@ -19,7 +21,7 @@ export function useColumns(
     {
       align: 'left',
       field: 'amountInfo',
-      minWidth: 150,
+      width: 160,
       showOverflow: false,
       slots: { default: 'amount_info' },
       title: '钱包余额',
@@ -27,7 +29,7 @@ export function useColumns(
     {
       align: 'left',
       field: 'rechargeWithdrawalInfo',
-      minWidth: 150,
+      width: 160,
       showOverflow: false,
       slots: { default: 'recharge_withdrawal_info' },
       title: '充值提现',
@@ -35,7 +37,7 @@ export function useColumns(
     {
       align: 'left',
       field: 'taskInfo',
-      minWidth: 160,
+      width: 120,
       showOverflow: false,
       slots: { default: 'task_info' },
       title: '任务情况',
@@ -43,7 +45,7 @@ export function useColumns(
     {
       align: 'left',
       field: 'chainInfo',
-      minWidth: 220,
+      width: 180,
       showOverflow: false,
       slots: { default: 'chain_info' },
       title: '连单信息',
@@ -51,7 +53,7 @@ export function useColumns(
     {
       align: 'left',
       field: 'timeIpInfo',
-      minWidth: 320,
+      width: 200,
       showOverflow: false,
       slots: { default: 'time_ip_info' },
       title: '创建/登录时间IP',
@@ -59,8 +61,8 @@ export function useColumns(
     {
       align: 'left',
       field: 'checkInAt',
-      formatter: ({ cellValue }) => cellValue ?? '-',
-      minWidth: 172,
+      formatter: ({ cellValue }) => formatDateTime(cellValue) ?? '-',
+      width: 172,
       showOverflow: true,
       title: '签到时间',
     },
@@ -139,8 +141,6 @@ export function useColumns(
       headerAlign: 'center',
       showOverflow: false,
       title: '操作',
-      minWidth: 260,
-      width: 420,
     },
   ];
 }

@@ -6,7 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/analytics',
     component: () => import('#/views/dashboard/analytics/index.vue'),
     meta: {
-      affixTab: true,
+      authority: ['system'],
       order: 0,
       icon: 'lucide:area-chart',
       title: '主页统计',

@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/job-postings',
     component: () => import('#/views/job-posting/index.vue'),
     meta: {
+      authority: ['system'],
       icon: 'lucide:briefcase',
       order: 2,
       title: '招聘管理',

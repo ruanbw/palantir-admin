@@ -199,6 +199,12 @@ export const useAuthStore = defineStore('auth', () => {
   async function fetchUserInfo() {
     let userInfo: null | UserInfo = null;
     userInfo = await getUserInfoApi();
+
+    // 代理用户默认首页为会员管理
+    if (userInfo?.type === 'agent' && !userInfo.homePath) {
+      userInfo.homePath = '/member';
+    }
+
     userStore.setUserInfo(userInfo);
 
     // 设置用户类型

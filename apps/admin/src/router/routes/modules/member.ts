@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     path: '/member',
     component: () => import('#/views/member/index.vue'),
     meta: {
+      affixTab: true,
       icon: 'lucide:users',
       order: 0,
       title: '会员管理',
