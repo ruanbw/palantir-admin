@@ -18,7 +18,7 @@ async function initSetupVbenForm() {
       modelPropNameMap: {
         Checkbox: 'checked',
         Radio: 'checked',
-        RechargeNoteEditor: 'modelValue',
+        RichTextEditor: 'modelValue',
         Switch: 'checked',
         Upload: 'fileList',
       },

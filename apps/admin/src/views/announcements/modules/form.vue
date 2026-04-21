@@ -7,7 +7,11 @@ import { useVbenDrawer } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
 
-import { createAnnouncement, updateAnnouncement } from '#/api';
+import {
+  createAnnouncement,
+  getAnnouncementById,
+  updateAnnouncement,
+} from '#/api';
 
 import { useFormSchema } from '../data';
 
@@ -54,21 +58,27 @@ const [Drawer, drawerApi] = useVbenDrawer({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
 
-    const data = drawerApi.getData<AnnouncementApi.AnnouncementDetailVo>();
+    const row = drawerApi.getData<AnnouncementApi.AnnouncementPageVo>();
 
     formApi.resetForm();
-    id.value = data?.id === undefined ? undefined : data.id;
+    id.value = row?.id === undefined ? undefined : row.id;
     await nextTick();
 
-    if (!data) return;
+    if (id.value === undefined) return;
 
-    formApi.setValues({
-      title: data.title,
-      content: data.content,
-      status: data.status,
-      startAt: data.startAt ?? undefined,
-      endAt: data.endAt ?? undefined,
-    });
+    drawerApi.lock();
+    try {
+      const data = await getAnnouncementById(id.value);
+      formApi.setValues({
+        title: data.title,
+        content: data.content,
+        status: data.status,
+        startAt: data.startAt ?? undefined,
+        endAt: data.endAt ?? undefined,
+      });
+    } finally {
+      drawerApi.unlock();
+    }
   },
 });
 

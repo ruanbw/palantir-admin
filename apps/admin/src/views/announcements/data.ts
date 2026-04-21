@@ -13,14 +13,12 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: { placeholder: '请输入公告标题' },
     },
     {
-      component: 'Textarea',
+      component: 'RichTextEditor',
       fieldName: 'content',
       label: '公告内容',
       rules: z.string().min(1, '公告内容必填'),
       componentProps: {
-        placeholder: '请输入公告内容（支持HTML）',
-        class: 'w-full',
-        rows: 8,
+        emptyHint: '请输入公告内容',
       },
     },
     {
@@ -29,6 +27,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       rules: z.number({ required_error: '请选择状态' }),
       componentProps: {
+        class: 'w-full',
         placeholder: '请选择状态',
         options: [
           { label: '草稿', value: 0 },

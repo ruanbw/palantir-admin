@@ -19,7 +19,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: { placeholder: '选填，如：$69,600-$120,000', maxlength: 64 },
     },
     {
-      component: 'RechargeNoteEditor',
+      component: 'RichTextEditor',
       fieldName: 'content',
       label: '岗位内容',
       componentProps: {

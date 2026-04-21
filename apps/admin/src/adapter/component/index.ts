@@ -71,8 +71,8 @@ const RangePicker = defineAsyncComponent(() =>
   import('ant-design-vue/es/date-picker').then((res) => res.RangePicker),
 );
 const Rate = defineAsyncComponent(() => import('ant-design-vue/es/rate'));
-const RechargeNoteEditor = defineAsyncComponent(
-  () => import('#/components/RechargeNoteEditor.vue'),
+const RichTextEditor = defineAsyncComponent(
+  () => import('#/components/RichTextEditor.vue'),
 );
 const Select = defineAsyncComponent(() => import('ant-design-vue/es/select'));
 const Space = defineAsyncComponent(() => import('ant-design-vue/es/space'));
@@ -506,7 +506,7 @@ export type ComponentType =
   | 'Radio'
   | 'RadioGroup'
   | 'RangePicker'
-  | 'RechargeNoteEditor'
+  | 'RichTextEditor'
   | 'Rate'
   | 'Select'
   | 'Space'
@@ -570,7 +570,7 @@ async function initComponentAdapter() {
     RadioGroup,
     RangePicker,
     Rate,
-    RechargeNoteEditor,
+    RichTextEditor,
     Select: withDefaultPlaceholder(Select, 'select'),
     Space,
     Switch,

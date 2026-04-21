@@ -19,7 +19,7 @@ import {
 } from 'ant-design-vue';
 
 import { getPublicConfigApi, savePublicConfigApi } from '#/api';
-import RechargeNoteEditor from '#/components/RechargeNoteEditor.vue';
+import RichTextEditor from '#/components/RichTextEditor.vue';
 
 /** 富文本是否无任何可见文字（空则存 null） */
 function isBlankRichText(html: string): boolean {
@@ -590,7 +590,7 @@ onMounted(() => {
           @ok="confirmRichEditor"
           @cancel="cancelRichEditor"
         >
-          <RechargeNoteEditor v-model="richEditorValue" :empty-hint="currentEmptyHint" />
+          <RichTextEditor v-model="richEditorValue" :empty-hint="currentEmptyHint" />
         </Modal>
       </Spin>
     </Card>

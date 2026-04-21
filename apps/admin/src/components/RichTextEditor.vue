@@ -82,6 +82,15 @@ const pickerHex = computed(() => {
   return toHexForPicker(color);
 });
 
+/** 编辑器就绪后同步初始 prop 值（useEditor 是异步创建的） */
+watch(editor, (instance) => {
+  if (!instance) return;
+  const value = props.modelValue || '';
+  if (instance.getHTML() !== value) {
+    instance.commands.setContent(value, { emitUpdate: false });
+  }
+});
+
 watch(
   () => props.modelValue,
   (value = '') => {
@@ -117,7 +126,7 @@ function applyPresetColor(hex: string): void {
 
 <template>
   <div
-    class="recharge-note-editor overflow-hidden rounded-md border border-gray-200 bg-white"
+    class="rich-text-editor overflow-hidden rounded-md border border-gray-200 bg-white"
   >
     <template v-if="editor">
       <div
