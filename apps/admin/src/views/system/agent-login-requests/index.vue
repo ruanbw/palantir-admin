@@ -55,7 +55,7 @@ const columns = computed((): ColumnsType<Row> => [
       return h(Tag, { color: 'error' }, () => '已拒绝')
     },
   },
-  { title: '发起时间', dataIndex: 'createdAt', key: 'createdAt', width: 170 },
+  { title: '发起时间', dataIndex: 'createAt', key: 'createAt', width: 170 },
   { title: 'IP', dataIndex: 'ip', key: 'ip', width: 140 },
   { title: 'UA', dataIndex: 'userAgent', key: 'userAgent', ellipsis: true },
   {
