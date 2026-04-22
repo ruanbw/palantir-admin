@@ -17,6 +17,8 @@ type LoginRequestRow = {
 };
 
 const POLL_INTERVAL_MS = 5_000;
+const audio = new Audio('/xm3463.mp3');
+audio.loop = true;
 
 export function useAgentLoginRequestSse() {
   const accessStore = useAccessStore();
@@ -36,16 +38,23 @@ export function useAgentLoginRequestSse() {
     if (seen.has(requestId)) return;
     seen.add(requestId);
 
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+
     Modal.confirm({
       title: '代理登录请求',
       content: `${payload.username ?? '-'} 发起代理登录\nIP: ${payload.ip ?? '-'}\n时间: ${payload.createdAt ?? '-'}`,
       okText: '去审核',
       cancelText: '稍后',
       async onOk() {
+        audio.pause();
         await router.push({
           path: '/system/agent-login-requests',
           query: { requestId },
         });
+      },
+      onCancel() {
+        audio.pause();
       },
     });
   }

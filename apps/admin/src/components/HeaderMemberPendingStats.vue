@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Badge, Button, notification, Space, Spin } from 'ant-design-vue';
@@ -8,12 +8,6 @@ import { getMemberPendingStatsApi } from '#/api';
 
 const router = useRouter();
 const route = useRoute();
-
-const PENDING_STATS_ROUTE_NAMES = new Set([
-  'MemberRechargeAddressChangeRequestList',
-  'MemberWithdrawalList',
-  'MemberWithdrawConfigRequestList',
-]);
 
 const loading = ref(false);
 const withdrawalCount = ref(0);
@@ -25,27 +19,28 @@ audio.loop = true;
 const NOTIFICATION_KEY = 'pending-stats-alert';
 let alertActive = false;
 
-/** 进入对应列表页后隐藏该入口徽标，避免跳转后仍显示或轮询回刷 */
-const withdrawalBadgeCount = computed(() =>
-  route.name === 'MemberWithdrawalList' ? 0 : withdrawalCount.value,
-);
-const rechargeAddressBadgeCount = computed(() =>
-  route.name === 'MemberRechargeAddressChangeRequestList'
-    ? 0
-    : rechargeFillCount.value,
-);
-const withdrawConfigBadgeCount = computed(() =>
-  route.name === 'MemberWithdrawConfigRequestList'
-    ? 0
-    : withdrawConfigRequestCount.value,
-);
+/** 点击时记录当前 count 作为阈值，count 不超过阈值时不显示徽标 */
+const dismissedThreshold = reactive({
+  withdrawal: 0,
+  rechargeAddress: 0,
+  withdrawConfig: 0,
+});
 
-const hasPending = computed(
-  () =>
-    withdrawalCount.value > 0 ||
-    rechargeFillCount.value > 0 ||
-    withdrawConfigRequestCount.value > 0,
-);
+const withdrawalBadgeCount = computed(() => {
+  if (route.name === 'MemberWithdrawalList') return 0;
+  const count = withdrawalCount.value;
+  return count > dismissedThreshold.withdrawal ? count : 0;
+});
+const rechargeAddressBadgeCount = computed(() => {
+  if (route.name === 'MemberRechargeAddressChangeRequestList') return 0;
+  const count = rechargeFillCount.value;
+  return count > dismissedThreshold.rechargeAddress ? count : 0;
+});
+const withdrawConfigBadgeCount = computed(() => {
+  if (route.name === 'MemberWithdrawConfigRequestList') return 0;
+  const count = withdrawConfigRequestCount.value;
+  return count > dismissedThreshold.withdrawConfig ? count : 0;
+});
 
 /** 距上一次定时轮询以来的停留秒数（每次轮询结束后会归零重新计） */
 const staySeconds = ref(0);
@@ -78,12 +73,19 @@ function stopAlert() {
 
 function navigateToPending() {
   stopAlert();
-  if (withdrawalCount.value > 0) {
-    goWithdrawals();
-  } else if (rechargeFillCount.value > 0) {
-    goRechargeAddressChange();
-  } else if (withdrawConfigRequestCount.value > 0) {
-    goWithdrawConfigRequests();
+  if (withdrawalCount.value > dismissedThreshold.withdrawal) {
+    dismissedThreshold.withdrawal = withdrawalCount.value;
+    router.push({ name: 'MemberWithdrawalList' });
+  } else if (
+    rechargeFillCount.value > dismissedThreshold.rechargeAddress
+  ) {
+    dismissedThreshold.rechargeAddress = rechargeFillCount.value;
+    router.push({ name: 'MemberRechargeAddressChangeRequestList' });
+  } else if (
+    withdrawConfigRequestCount.value > dismissedThreshold.withdrawConfig
+  ) {
+    dismissedThreshold.withdrawConfig = withdrawConfigRequestCount.value;
+    router.push({ name: 'MemberWithdrawConfigRequestList' });
   }
 }
 
@@ -117,23 +119,19 @@ onMounted(() => {
   }, 1000);
 });
 
-/** 进入待办列表后分页会 markRead，略延迟再拉一次徽标 */
 watch(
-  () => route.name,
-  (name) => {
-    if (name && PENDING_STATS_ROUTE_NAMES.has(String(name))) {
-      setTimeout(() => fetchStats(false), 400);
+  [withdrawalCount, rechargeFillCount, withdrawConfigRequestCount],
+  ([newW, newR, newC], [oldW, oldR, oldC]) => {
+    const increased = newW > oldW || newR > oldR || newC > oldC;
+    const anyPending = newW > 0 || newR > 0 || newC > 0;
+
+    if (anyPending && (increased || !alertActive)) {
+      startAlert();
+    } else if (!anyPending && alertActive) {
+      stopAlert();
     }
   },
 );
-
-watch(hasPending, (pending) => {
-  if (pending && !alertActive) {
-    startAlert();
-  } else if (!pending && alertActive) {
-    stopAlert();
-  }
-});
 
 onUnmounted(() => {
   if (statsPollTimer) clearInterval(statsPollTimer);
@@ -144,16 +142,19 @@ onUnmounted(() => {
 
 function goWithdrawals() {
   stopAlert();
+  dismissedThreshold.withdrawal = withdrawalCount.value;
   router.push({ name: 'MemberWithdrawalList' });
 }
 
 function goRechargeAddressChange() {
   stopAlert();
+  dismissedThreshold.rechargeAddress = rechargeFillCount.value;
   router.push({ name: 'MemberRechargeAddressChangeRequestList' });
 }
 
 function goWithdrawConfigRequests() {
   stopAlert();
+  dismissedThreshold.withdrawConfig = withdrawConfigRequestCount.value;
   router.push({ name: 'MemberWithdrawConfigRequestList' });
 }
 </script>
