@@ -64,6 +64,8 @@ export namespace MemberApi {
     numberWithdrawals?: null | number;
     /** 最近签到时间 */
     checkInAt?: null | string;
+    /** 最近5个签到时间（倒序） */
+    recentCheckInTimes?: null | string[];
     createAt: string;
     updateAt: string;
     loginLog?: LoginLog;
@@ -373,15 +375,17 @@ export async function giftMemberBalanceApi(
 export async function checkInMemberApi(
   memberId: number | string,
   date?: string,
-): Promise<MemberApi.MemberDetailVo> {
+): Promise<{ code: number; msg: string; data: MemberApi.MemberDetailVo }> {
   if (date) {
-    return requestClient.post<MemberApi.MemberDetailVo>(
+    return requestClient.post(
       `/members/${memberId}/check-in`,
       undefined,
-      { params: { date } },
+      { params: { date }, responseReturn: 'body' },
     );
   }
-  return requestClient.post<MemberApi.MemberDetailVo>(`/members/${memberId}/check-in`);
+  return requestClient.post(`/members/${memberId}/check-in`, undefined, {
+    responseReturn: 'body',
+  });
 }
 
 /**

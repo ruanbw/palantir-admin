@@ -17,6 +17,6 @@ export const overridesPreferences = defineOverridesPreferences({
     enable: false,
   },
   logo: {
-    source: '/logo-01.svg',
+    source: '/logo.png',
   },
 });

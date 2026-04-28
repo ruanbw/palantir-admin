@@ -13,7 +13,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
-import { formatDateTime } from '@vben/utils';
+import { formatDate, formatDateTime } from '@vben/utils';
 
 import {
   AutoComplete,
@@ -221,8 +221,8 @@ const [CheckInModal, checkInModalApi] = useVbenModal({
     }
     checkInModalApi.lock();
     try {
-      await checkInMemberApi(id, d.format('YYYY-MM-DD'));
-      message.success('签到成功');
+      const res = await checkInMemberApi(id, d.format('YYYY-MM-DD'));
+      message.success(res.msg);
       checkInModalApi.close();
       await GridApi.reload();
     } finally {
@@ -1338,6 +1338,22 @@ async function onUpdate(values: Record<string, any>) {
             <span class="w-[48px] shrink-0 text-gray-500">登录IP</span>
             <span class="min-w-0 break-all">{{ row.loginLog?.ip }}</span>
           </div>
+        </div>
+      </template>
+
+      <!-- 签到时间列 -->
+      <template #check_in_info="{ row }">
+        <div class="member-kv-cell space-y-0.5 text-left text-xs/5">
+          <template v-if="row.recentCheckInTimes?.length">
+            <div
+              v-for="(t, idx) in row.recentCheckInTimes"
+              :key="idx"
+              class="text-gray-600"
+            >
+              {{ formatDate(t) }}
+            </div>
+          </template>
+          <div v-else class="text-gray-400">-</div>
         </div>
       </template>
 

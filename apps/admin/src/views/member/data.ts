@@ -60,11 +60,10 @@ export function useColumns(
     },
     {
       align: 'left',
-      field: 'checkInAt',
-      formatter: ({ cellValue }) =>
-        cellValue ? formatDateTime(cellValue) : '-',
+      field: 'checkInInfo',
       width: 172,
-      showOverflow: true,
+      showOverflow: false,
+      slots: { default: 'check_in_info' },
       title: '签到时间',
     },
     {
