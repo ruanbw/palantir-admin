@@ -802,15 +802,24 @@ const formOptions: VbenFormProps = {
       fieldName: 'username',
       label: '用户名',
     },
-    // {
-    //   component: 'Input',
-    //   componentProps: {
-    //     placeholder: '请输入手机号',
-    //     clearable: true,
-    //   },
-    //   fieldName: 'mobile',
-    //   label: '手机号',
-    // },
+    {
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入手机号',
+        clearable: true,
+      },
+      fieldName: 'mobile',
+      label: '手机号',
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入IP',
+        clearable: true,
+      },
+      fieldName: 'ip',
+      label: 'IP',
+    },
     // {
     //   component: 'InputNumber',
     //   componentProps: {
@@ -854,6 +863,7 @@ const gridOptions: DeepPartial<VxeTableGridOptions<MemberApi.MemberPageVo>> = {
           username: trimString(formValues?.username),
           mobile: trimString(formValues?.mobile),
           vipLevel: asOptionalNumber(formValues?.vipLevel),
+          ip: trimString(formValues?.ip),
           agent: trimString(formValues?.agent),
           agentCode: trimString(formValues?.agentCode),
         };

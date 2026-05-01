@@ -164,6 +164,8 @@ export namespace MemberApi {
     username?: string;
     mobile?: string;
     vipLevel?: number;
+    /** IP（模糊） */
+    ip?: string;
     /** 上级推广码（inviter agent code） */
     agent?: string;
     /** 本人推广码（agentCode） */
