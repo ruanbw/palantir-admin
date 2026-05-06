@@ -36,11 +36,11 @@ const rechargeAddressBadgeCount = computed(() => {
   const count = rechargeFillCount.value;
   return count > dismissedThreshold.rechargeAddress ? count : 0;
 });
-const withdrawConfigBadgeCount = computed(() => {
-  if (route.name === 'MemberWithdrawConfigRequestList') return 0;
-  const count = withdrawConfigRequestCount.value;
-  return count > dismissedThreshold.withdrawConfig ? count : 0;
-});
+// const withdrawConfigBadgeCount = computed(() => {
+//   if (route.name === 'MemberWithdrawConfigRequestList') return 0;
+//   const count = withdrawConfigRequestCount.value;
+//   return count > dismissedThreshold.withdrawConfig ? count : 0;
+// });
 
 /** 距上一次定时轮询以来的停留秒数（每次轮询结束后会归零重新计） */
 const staySeconds = ref(0);
@@ -76,9 +76,7 @@ function navigateToPending() {
   if (withdrawalCount.value > dismissedThreshold.withdrawal) {
     dismissedThreshold.withdrawal = withdrawalCount.value;
     router.push({ name: 'MemberWithdrawalList' });
-  } else if (
-    rechargeFillCount.value > dismissedThreshold.rechargeAddress
-  ) {
+  } else if (rechargeFillCount.value > dismissedThreshold.rechargeAddress) {
     dismissedThreshold.rechargeAddress = rechargeFillCount.value;
     router.push({ name: 'MemberRechargeAddressChangeRequestList' });
   } else if (
@@ -152,11 +150,11 @@ function goRechargeAddressChange() {
   router.push({ name: 'MemberRechargeAddressChangeRequestList' });
 }
 
-function goWithdrawConfigRequests() {
-  stopAlert();
-  dismissedThreshold.withdrawConfig = withdrawConfigRequestCount.value;
-  router.push({ name: 'MemberWithdrawConfigRequestList' });
-}
+// function goWithdrawConfigRequests() {
+//   stopAlert();
+//   dismissedThreshold.withdrawConfig = withdrawConfigRequestCount.value;
+//   router.push({ name: 'MemberWithdrawConfigRequestList' });
+// }
 </script>
 
 <template>
@@ -171,7 +169,7 @@ function goWithdrawConfigRequests() {
           <Button
             type="text"
             size="small"
-            class="hover:text-foreground text-muted-foreground px-1.5! text-xs!"
+            class="px-1.5! text-xs! text-muted-foreground hover:text-foreground"
             @click="goWithdrawals"
           >
             待审提现
@@ -185,13 +183,13 @@ function goWithdrawConfigRequests() {
           <Button
             type="text"
             size="small"
-            class="hover:text-foreground text-muted-foreground px-1.5! text-xs!"
+            class="px-1.5! text-xs! text-muted-foreground hover:text-foreground"
             @click="goRechargeAddressChange"
           >
             充值地址
           </Button>
         </Badge>
-        <Badge
+        <!-- <Badge
           :count="withdrawConfigBadgeCount"
           :overflow-count="99"
           :show-zero="false"
@@ -204,7 +202,7 @@ function goWithdrawConfigRequests() {
           >
             钱包设置
           </Button>
-        </Badge>
+        </Badge> -->
       </Space>
     </Spin>
     <span class="text-xs whitespace-nowrap text-red-600">
