@@ -157,8 +157,10 @@ const form = reactive<Record<string, any>>({
   s4SpecialTask: 0,
 
   // 通用
+  optimizationMinBalance: 0,
   minWork: 0,
   minWithdrawAmount: 0,
+  withdrawDailyTaskGroupMin: 0,
   parentRebatePercent: 0,
   registerGift: 0,
   registerGuide: '',
@@ -199,8 +201,10 @@ function applyServerToForm(data: Record<string, unknown>) {
     form[`s${n}SpecialTask`] = toLong(data[`s${n}SpecialTask`]);
   }
 
+  form.optimizationMinBalance = toFiniteNumber(data.optimizationMinBalance);
   form.minWork = toLong(data.minWork);
   form.minWithdrawAmount = toLong(data.minWithdrawAmount);
+  form.withdrawDailyTaskGroupMin = toLong(data.withdrawDailyTaskGroupMin);
   form.parentRebatePercent = toFiniteNumber(data.parentRebatePercent);
   form.registerGift = toFiniteNumber(data.registerGift);
   form.registerGuide = toHtml(data.registerGuide);
@@ -263,8 +267,10 @@ async function save() {
       payload[`s${n}SpecialTask`] = toLong(form[`s${n}SpecialTask`]);
     }
 
+    payload.optimizationMinBalance = toFiniteNumber(form.optimizationMinBalance);
     payload.minWork = toLong(form.minWork);
     payload.minWithdrawAmount = toLong(form.minWithdrawAmount);
+    payload.withdrawDailyTaskGroupMin = toLong(form.withdrawDailyTaskGroupMin);
     payload.parentRebatePercent = toFiniteNumber(form.parentRebatePercent);
     payload.registerGift = toFiniteNumber(form.registerGift);
     payload.registerGuide = htmlOrNull(form.registerGuide);
@@ -411,12 +417,33 @@ onMounted(() => {
             </template>
 
             <div class="pc-flat-cell">
+              <span class="pc-flat-label">优化最低余额</span>
+              <InputNumber
+                v-model:value="form.optimizationMinBalance"
+                :min="0"
+                :step="0.01"
+                class="pc-flat-input"
+                placeholder="0表示不限制"
+              />
+            </div>
+            <div class="pc-flat-cell">
               <span class="pc-flat-label">最低工作</span>
               <InputNumber v-model:value="form.minWork" :min="0" class="pc-flat-input" />
             </div>
             <div class="pc-flat-cell">
               <span class="pc-flat-label">最低提现金额</span>
               <InputNumber v-model:value="form.minWithdrawAmount" :min="0" class="pc-flat-input" />
+            </div>
+            <div class="pc-flat-cell">
+              <span class="pc-flat-label">每日提现任务组数</span>
+              <InputNumber
+                v-model:value="form.withdrawDailyTaskGroupMin"
+                :min="0"
+                :step="1"
+                :precision="0"
+                class="pc-flat-input"
+                placeholder="0 表示不限制"
+              />
             </div>
             <div class="pc-flat-cell">
               <span class="pc-flat-label">上级返佣</span>

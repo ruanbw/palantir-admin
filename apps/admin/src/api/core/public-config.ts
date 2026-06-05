@@ -50,9 +50,13 @@ export namespace PublicConfigApi {
     s4SpecialTask?: number;
 
     // 通用
+    /** 优化最低余额（0或null表示不限制） */
+    optimizationMinBalance?: number;
     minWork?: number;
     /** 最低提现金额（USD） */
     minWithdrawAmount?: number;
+    /** 每日提现所需完成任务组数，0或空表示不限制 */
+    withdrawDailyTaskGroupMin?: number;
     parentRebatePercent?: number;
     /** 注册赠送（数值，与 registerGuide 富文本引导可并存） */
     registerGift?: number;
